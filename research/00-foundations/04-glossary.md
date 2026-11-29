@@ -84,7 +84,7 @@
 
 **Canary token:** A unique secret string placed inside a system prompt or restricted document. If that string appears in an output, a deterministic check blocks the leak immediately. → [Output Guardrails](../04-guardrails/04-output-guardrails.md)
 
-**Capability eval:** A non-blocking eval suite targeting hard or new tasks where the agent starts at a low pass rate and hill-climbs over sprints. Graduate stable passing tasks into the regression suite. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-evals-vs-regression-evals-and-suite-hygiene)
+**Capability eval:** A non-blocking eval suite targeting hard or new tasks where the agent starts at a low pass rate and hill-climbs over sprints. Graduate stable passing tasks into the regression suite. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-regression-and-frontier-suites)
 
 **Check register:** A list of every active check with its failure mode, owner, cadence, pass-rate trend, false-failure rate, and cost assumptions. Review it to retire or fix checks. → [Eval Selection §9.5](../05-decision-framework/01-eval-selection-decision-tree.md#95-which-checks-deserve-ongoing-effort)
 
@@ -207,6 +207,8 @@
 **False positive / False negative (guardrail):** A **false positive** wrongly blocks a safe user request; a **false negative** lets an unsafe request slip through. Report a guardrail's **false-positive rate** on normal traffic and its **recall** on attack sets. → [Guardrails Architecture](../04-guardrails/01-guardrails-architecture.md)
 
 **Fleiss' kappa (κ):** A chance-corrected agreement score for a fixed number of raters (more than two) per item on categorical labels. → [SME Golden Datasets](../01-datasets/02-sme-golden-datasets.md)
+
+**Frontier eval (aspirational eval):** A non-blocking eval suite targeting tasks where today's models score very low (~10%) or where new models diverge qualitatively. Teams run it on new model drops to unlock parked features and upgrade in under 24 hours. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-regression-and-frontier-suites)
 
 **Four golden signals:** Latency, traffic, errors, and saturation: the four signals Google SRE recommends you monitor for every service. → [Monitoring, Alerting & Drift](../03-online-evals-and-observability/04-monitoring-alerting-and-drift.md)
 
@@ -346,6 +348,8 @@
 
 ## N
 
+**N-1 multi-turn testing:** Replaying a real historical conversation prefix and letting the agent generate only the final turn. Avoids compounding drift from synthetic LLM user simulators. → [CI/CD Gates & Coding Agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md#12-fast-maintainable-eval-tactics-from-production-teams)
+
 **nDCG (Normalized Discounted Cumulative Gain):** A retrieval ranking metric that supports graded relevance (such as 0 = irrelevant, 1 = partial, 2 = exact) and penalizes relevant docs that appear low in the list. → [Retrieval Metrics](../02-offline-evals/02-retrieval-metrics.md)
 
 **NLI (Natural Language Inference):** A fast classification model that checks whether a premise (retrieved chunk) entails, contradicts, or is neutral to a hypothesis (answer sentence). → [Output Guardrails](../04-guardrails/04-output-guardrails.md)
@@ -426,7 +430,7 @@
 
 **Reference-free eval:** A check that grades the output using only the question, retrieved context, and trace. Can run offline, online, or as a runtime guardrail. → [The Map](./02-the-evals-and-guardrails-map.md#4-axis-d-ground-truth-reference-based-vs-reference-free)
 
-**Regression suite:** A version-frozen dataset of graduated capabilities, past bugs, and critical safety checks that gates merges in CI so working behavior never regresses. Contrast with **Capability eval**. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-evals-vs-regression-evals-and-suite-hygiene), [Running Offline Experiments](../02-offline-evals/08-running-offline-experiments.md)
+**Regression suite:** A version-frozen dataset of graduated capabilities, past bugs, and critical safety checks that gates merges in CI so working behavior never regresses. Contrast with **Capability eval**. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-regression-and-frontier-suites), [Running Offline Experiments](../02-offline-evals/08-running-offline-experiments.md)
 
 **Reliability diagram:** A plot of observed accuracy against predicted probability, per bin. Points below the diagonal show overconfidence. → [Decision Model Evals](../02-offline-evals/10-decision-model-evals.md#3-what-to-measure)
 

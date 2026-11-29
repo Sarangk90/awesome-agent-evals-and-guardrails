@@ -75,6 +75,23 @@ You do not have to choose between strict EDD and error analysis. Split your chec
 
 This split keeps the rigor of upfront specifications without freezing premature, inaccurate LLM rubrics.
 
+### 1.3 When vibes beat heavy evals (and when both fail)
+
+Not every experienced builder thinks you should start with a heavy eval suite. In late 2025, an open debate broke out across AI engineering teams.
+
+Anthropic's early Claude Code team moved fast on internal dogfooding (*"mostly vibes"*) before formalizing narrow evals ([Latent Space](https://www.latent.space/p/claude-code), [Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Based on that success, swyx argued that rigid eval suites can actually slow 0-to-1 product discovery. Monitoring builders such as Ben Hylak (Raindrop, who openly notes his vendor incentive) added a second critique. Static offline suites only catch failures you already know about ([Thoughts on Evals](https://www.raindrop.ai/blog/thoughts-on-evals)).
+
+Shreya Shankar's response draws the clearest practical boundary ([In Defense of AI Evals](https://www.sh-reya.com/blog/in-defense-ai-evals/)). Light, vibes-first iteration works in only two settings:
+
+1. **Post-trained domains** where frontier models already have strong built-in judgment, such as general coding.
+2. **Intense internal dogfooding** where the builders themselves use the product all day with sharp domain taste.
+
+Enterprise agents like **Acme Internal Assistant** fit neither exception. Engineers are not HR specialists, and RBAC or SQL failures hurt real employees silently.
+
+At the same time, mature evals never eliminate the need for human taste. In May 2025, OpenAI shipped a sycophantic model update after *both* offline evals and A/B tests looked green ([Expanding on sycophancy](https://openai.com/index/expanding-on-sycophancy/)). Expert human testers had warned the model *"felt off,"* and overriding that human signal was *"the wrong call."*
+
+> **Operational takeaway:** Use dogfooding to explore 0-to-1 prototypes quickly. Once real users depend on your agent, combine automated evals with continuous human review. Chip Huyen notes that the strongest AI teams still review **30 to 1,000 real outputs daily** ([AI Engineering Pitfalls](https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html)).
+
 ---
 
 ## 2. TDD vs. EDD: what carries over and where TDD breaks
@@ -123,6 +140,11 @@ Always balance **both sides of the behavior**. One-sided suites trigger one-side
 
 For dataset row schemas and slice coverage design, see [Dataset Strategy](../01-datasets/01-dataset-strategy.md).
 
+Two field-tested task-sourcing rules save hours of wasted effort:
+
+- **Source organic failures with weaker models.** Eugene Yan notes that synthetic failures invented by a strong model are often out-of-distribution ([Product Evals](https://eugeneyan.com/writing/product-evals)). Run a smaller or cheaper model on real prompts to harvest natural failure cases cheaply.
+- **Never let an LLM write and grade its own test.** Box's AI PMs saw self-graded suites form a closed loop that falsely scores 100% ([Box](https://www.braintrust.dev/customers/box)).
+
 ### Step 2: Implement fast code-based checks first
 
 Write deterministic code checks before adding any LLM judge. Code checks run in milliseconds, cost nothing, and never suffer from judge drift.
@@ -166,6 +188,13 @@ Follow the error-analysis workflow in [Why Evals and Guardrails §5](../00-found
 3. Author a binary Pass/Fail LLM judge **only** for a recurring, subjective failure mode that code cannot check.
 4. Validate the judge against human labels (TPR/TNR ≥ 0.85, Cohen's κ ≥ 0.60) before letting it gate merges ([LLM-as-a-Judge §7](../02-offline-evals/07-llm-as-a-judge.md#7-aligning-and-validating-judges-against-humans)).
 
+When you must build an LLM judge, four production scars keep judges trustworthy:
+
+- **Avoid the "God Evaluator."** Never ask one judge prompt to score five dimensions at once. Eugene Yan reports he has never seen a multi-dimension judge work well ([Product Evals](https://eugeneyan.com/writing/product-evals)).
+- **Prefer 3–5 sharp judges over 20–30 noisy ones.** Airbnb raised PM-to-judge agreement from **78% to 88%** with tighter rubrics. Whenever human experts disagreed on a label, the team stopped and fixed the spec ([Airbnb EDD](https://airbnb.tech/ai-ml/eval-driven-development-lessons-from-evaluating-genai-at-scale/)).
+- **Split diff-finding from judgment on hard tasks.** Ramp saw seven judges disagree sharply (25% to 60% pass rates) on identical code. Splitting *"list differences"* from *"do they matter?"* lifted agreement from **54% to 76%**, and to **94%** with deliberation ([Ramp](https://builders.ramp.com/post/building-llm-judges-to-judge-llms)).
+- **Watch for the strict-pass cliff.** Box struggled when all-or-nothing grading failed an answer with four of five facts well explained ([Box](https://www.braintrust.dev/customers/box)). Stripe saw a **78.1%** average criterion score drop to **29.4%** under strict all-criteria pass ([Stripe Evals](https://stripe.dev/blog/stripe-integration-evals-methodology)). Score criteria separately so you see partial progress during iteration.
+
 ### Step 6: Graduate passing tasks to the regression suite
 
 Once your change clears the paired comparison and transcript audit, promote proven capability tasks into the frozen regression suite. Then wire them into your CI gates ([Guide 02 §1](./02-ci-gates-and-coding-agents.md#1-tiered-cicd-gates)).
@@ -181,16 +210,20 @@ Once your change clears the paired comparison and transcript audit, promote prov
 
 ---
 
-## 4. Capability evals vs. regression evals and suite hygiene
+## 4. Capability, regression, and frontier suites
 
-Mixing brand-new stretch tasks with release-blocking tests breaks every CI pipeline. Keep **capability suites** and **regression suites** strictly separate (introduced in [Agent Eval Environments §12](../02-offline-evals/09-agent-eval-environments-and-graders.md#12-capability-suites-vs-regression-suites)).
+Mixing brand-new stretch tasks with release-blocking tests breaks every CI pipeline. Keep **capability**, **regression**, and **frontier (aspirational)** suites strictly separate (building on [Agent Eval Environments §12](../02-offline-evals/09-agent-eval-environments-and-graders.md#12-capability-suites-vs-regression-suites)).
 
-| Dimension | Capability eval suite | Regression eval suite |
-|---|---|---|
-| **Core question** | *"Can the agent learn to do this well?"* | *"Did we break anything that already worked?"* |
-| **Expected pass rate** | Low at first (for example, 30–70%), climbing over sprints. | Near 100% (95–100% depending on stochastic noise floor). |
-| **CI gate behavior** | Non-blocking. Tracked on a hill-climbing dashboard. | Blocking. Merge fails on critical drops or paired regressions. |
-| **How it changes** | Receives new hard tasks every sprint and retires saturated tasks. | Changes only via explicit, versioned **graduation** or curation PRs. |
+| Dimension | Regression suite | Capability suite | Frontier / aspirational suite |
+|---|---|---|---|
+| **Core question** | *"Did we break anything that worked?"* | *"Can we ship this sprint's feature?"* | *"Does a new model unlock parked bets?"* |
+| **Expected pass rate** | Near 100% (95–100%). | Low at first (30–70%), climbing. | Very low today (~10%) or model-diffing. |
+| **CI gate behavior** | Blocking. Merge fails on regressions. | Non-blocking hill-climbing dashboard. | Run on new model drops, never PR-blocking. |
+| **How it changes** | Versioned graduation or curation PRs. | New tasks every sprint. Retire saturated ones. | Holds ambitious bets until models catch up. |
+
+Why add a third **frontier / aspirational** suite? Once mature agents reach ~100% on regression evals, a new frontier model looks identical on your PR suite.
+
+Notion runs separate **frontier evals** to see where new models actually differ. That setup lets 70 engineers ship new frontier models in **under 24 hours** ([Notion](https://www.braintrust.dev/customers/notion)). Braintrust similarly keeps *"aspirational"* evals scoring ~10% on today's models. When a new model crosses the threshold, the team ships a previously parked feature within weeks ([Braintrust](https://www.braintrust.dev/blog/five-lessons-evals)).
 
 ### 4.1 Graduation, saturation, and suite curation
 
@@ -337,17 +370,23 @@ assert remaining == ["cap_parental_uk", "cap_rbac_salary", "cap_sql_join"]
 - **Reconcile strict EDD with error analysis.** Write deterministic outcome, schema, and RBAC checks before building. Author LLM-judge rubrics only after reading real transcripts.
 - **Respect where TDD breaks.** Stochastic pass rates, run cost, uncalibrated judges, living datasets, and zero-commit drift make naive TDD fail on AI agents.
 - **Run the 6-step sprint loop in order.** Write 20–50 balanced tasks, add code checks, and measure the baseline noise floor. Then make one change, read transcripts, and graduate stable tasks.
-- **Separate capability suites from regression suites.** Graduate tasks only after `k` consecutive non-flaky passes, and refresh capability suites when they saturate near 98%.
+- **Separate regression, capability, and frontier suites.** Graduate tasks only after `k` consecutive non-flaky passes. Refresh capability suites near 98%, and keep frontier suites for <24h model upgrades.
+- **Keep humans as a permanent backstop.** Even green offline evals and A/B tests can miss major flaws. Pair automated evals with regular human trace review.
 - **Avoid the global absolute pass-rate trap.** Gate merges on paired base-branch comparisons over a frozen regression subset plus per-slice gates.
 
 ## Further reading
 
-- [02 · CI/CD Gates, Coding Agents & Practice](./02-ci-gates-and-coding-agents.md) — 4-tier CI gates, coding-agent artifact separation, failure modes, and worked Acme walkthrough
+- [02 · CI/CD Gates, Coding Agents & Practice](./02-ci-gates-and-coding-agents.md) — 4-tier CI gates, fast eval tactics, coding-agent artifact separation, failure modes, and worked Acme walkthrough
 - [Why Evals and Guardrails §5](../00-foundations/01-why-evals-and-guardrails.md#5-the-error-analysis-loop-analyze-measure-improve) — open and axial coding for error analysis
 - [Running Offline Experiments](../02-offline-evals/08-running-offline-experiments.md) — McNemar's test, paired bootstrap CIs, and `pass^k`
 - [Eval Selection §9.5](../05-decision-framework/01-eval-selection-decision-tree.md#95-which-checks-deserve-ongoing-effort) — check register, SPADE assertion pruning, and retirement cadence
 - Anthropic (2026), [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) — balanced tasks, saturation, and transcript review
 - Hamel Husain & Shreya Shankar, [AI Evals FAQ: Should I practice eval-driven development?](https://hamel.dev/blog/posts/evals-faq/#q-should-i-practice-eval-driven-development) — criteria drift and error-analysis-first critique
-- Shankar et al. (2024), [Who Validates the Validators?](https://arxiv.org/abs/2404.12272) — empirical study of criteria drift
+- Shreya Shankar (2025), [In Defense of AI Evals, for Everyone](https://www.sh-reya.com/blog/in-defense-ai-evals/) — when vibes-first iteration works and when it fails
+- Chip Huyen (2025), [Common pitfalls when building generative AI applications](https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html) — daily human review and wrong-objective traps
+- Eugene Yan (2025), [Product Evals in Three Simple Steps](https://eugeneyan.com/writing/product-evals) — binary rubrics, organic failures, and avoiding the God Evaluator
+- Airbnb Engineering (2026), [Eval-driven development: Lessons from evaluating GenAI at scale](https://airbnb.tech/ai-ml/eval-driven-development-lessons-from-evaluating-genai-at-scale/) — 3–5 calibrated judges and expert disagreement rules
+- Ramp Engineering (2026), [Building LLM Judges to Judge LLMs](https://builders.ramp.com/post/building-llm-judges-to-judge-llms) — splitting diff identification from severity judgment
+- OpenAI (2025), [Expanding on what we missed with sycophancy](https://openai.com/index/expanding-on-sycophancy/) — why human vibe checks still matter when evals and A/B tests are green
 - Xia et al. (2024/2025), [Evaluation-Driven Development and Operations of LLM Agents (EDDOps)](https://arxiv.org/abs/2411.13768) — unifying offline and online evaluation loops
 - Malte Ubl, Alice Alexandra Moore & Ido Pesok (Vercel, 2024), [Eval-driven development: Build better AI faster](https://vercel.com/blog/eval-driven-development-build-better-ai-faster) — practitioner overview of EDD and grader tiers

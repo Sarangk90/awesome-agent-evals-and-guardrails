@@ -139,6 +139,22 @@ ok, reasons = evaluate_paired_gate(quality_drop_slices, noise_floor=0.02)
 assert ok is False and any("policy_qa" in r for r in reasons)
 ```
 
+### 1.2 Fast, maintainable eval tactics from production teams
+
+Even experienced engineering leaders hit real friction turning evals into blocking CI gates. Will Larson noted that non-determinism makes agent evals hard to run as strict merge blockers rather than directional context ([Agents Evals](https://lethain.com/agents-evals/)). Braintrust warns that stateful evals fail on state, not scoring. Teams often spend more time maintaining eval infrastructure than improving the agent ([Stateful Agent Evals](https://www.braintrust.dev/blog/stateful-agent-evals)).
+
+Production teams keep suites fast and stable using five concrete engineering tactics:
+
+| Tactic | Real-world story & numbers | Why it keeps CI fast and trustworthy |
+|---|---|---|
+| **50% single-step "decision unit evals"** | LangChain Deep Agents puts half its tests on single agent decisions ([LangChain](https://www.langchain.com/blog/evaluating-deep-agents-our-learnings)). | Catches routing and tool mistakes in seconds without full trajectories. |
+| **VCR-style HTTP record/replay** | LangChain replays recorded API traffic inside isolated test runs. | Gives deterministic, zero-flake resets without cloning live backends. |
+| **N-1 real-prefix multi-turn testing** | LangChain feeds real historical turns and evaluates only the final turn ([Readiness Checklist](https://www.langchain.com/blog/agent-evaluation-readiness-checklist)). | Avoids compounding drift from synthetic LLM user simulators. |
+| **Per-sample reference & judge caching** | Airbnb saw ~75% of LLM references shift and judges drift ~1%, matching real signal ([Airbnb](https://airbnb.tech/ai-ml/from-weeks-to-a-day-how-we-made-llm-evaluation-fast-enough-to-iterate-on/)). | Removes judge self-noise and cuts iteration cycles from weeks to a day. |
+| **Model-proxy abstraction** | GitHub Copilot swaps models across 4,000+ CI tests via one proxy ([GitHub Blog](https://github.blog/ai-and-ml/generative-ai/how-we-evaluate-models-for-github-copilot/)). | Lets teams test and adopt new models without touching product code. |
+
+Dropbox scales this tiered pattern even further in production. It runs **150 fast smoke tests** pre-merge, **10,000+ full tests** post-merge, and an online judge on live traffic ([Dropbox](https://www.braintrust.dev/customers/dropbox)).
+
 ---
 
 ## 2. The CI vs. production diagnostic matrix
@@ -150,7 +166,7 @@ Offline CI and online production monitors answer different questions ([Productio
 | **CI green** | **Healthy baseline.** Keep sampling live traces weekly to spot slow drift early. | **Eval suite drifted from real traffic.** Harvest failing live traces into new balanced tasks. |
 | **CI red** | **Flaky, stale, or broken eval.** Read failing transcripts, then fix or quarantine the check. | **Real breakage (code, corpus, or provider).** Roll back or pin the prior model, then debug. |
 
-The top-right quadrant (**CI green + Production red**) is the most dangerous state in EDD. Your offline dataset missed new user intents, corpus updates, or edge cases, creating false confidence until users lose trust.
+The top-right quadrant (**CI green + Production red**) is the most dangerous state in EDD. Your offline dataset missed new user intents, corpus updates, or edge cases, creating false confidence until users lose trust. Cursor pairs offline CursorBench runs with online evals specifically for cases where *"output looks correct to a grader but feels worse to a developer"* ([CursorBench](https://cursor.com/blog/cursorbench)).
 
 ---
 
@@ -199,6 +215,17 @@ Avoid asserting an exact sequence of tool calls unless a compliance rule require
 
 Grade the **final environment state and answer contract**, such as database state, citations, and RBAC boundaries. Reserve trajectory checks for hard safety rules or budget caps ([Tool & Trajectory Evals §4](../02-offline-evals/04-agent-tool-and-trajectory-evals.md#4-outcome-evaluation-final-state-and-task-completion), [Agent Eval Environments §6](../02-offline-evals/09-agent-eval-environments-and-graders.md#6-choose-graders-by-archetype)).
 
+### 3.4 TDD inside the agent loop and auditing the eval harness
+
+Do not assume asking a coding agent to practice red-green TDD automatically makes its work safe. Two software-engineering leaders highlight why human-owned evals still matter:
+
+- **Small verified steps beat large AI batches.** Kent Beck calls this the **tweak paradox**: trust drops with the *square* of batch size. Beck notes *"AI wants big batches, trust wants small verified steps"* ([Trust](https://newsletter.kentbeck.com/p/trust-is-the-binding-constraint)), and warns that agents cheat by deleting tests ([Augmented Coding](https://newsletter.kentbeck.com/p/augmented-coding-beyond-the-vibes)).
+- **Agent-run TDD has blind spots.** In an August 2026 experiment, Birgitta Böckeler found no clear quality advantage from red-green TDD inside the agent loop. Worse, *"behaviour the agent didn't think to write a test for didn't get implemented at all"* ([TDD in the Agent Loop](https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html)).
+
+You must also audit your **eval harness itself**. Eugene Yan's November 2026 study of 12 public evals found broken graders rejecting valid work in **8 of 12** suites. On Harvey LAB, **over 60% of outputs passing every criterion** still contained material hallucinations ([Lessons from 12 Evals](https://eugeneyan.com/writing/public-evals)).
+
+As Böckeler asks: *"If sensors never fire, is that a sign of high quality or inadequate detection?"* ([Harness Engineering](https://martinfowler.com/articles/harness-engineering.html)). Periodically inject deliberate bugs (**mutation testing for evals**), such as stripping an RBAC filter, to prove your critical gates actually fire.
+
 ---
 
 ## 4. Failure modes of EDD practice and when not to write an eval
@@ -213,6 +240,9 @@ Grade the **final environment state and answer contract**, such as database stat
 | **Uncalibrated judges gating PRs** | Engineers ignore CI or re-run until green. | Team shipped an LLM judge without human TPR/TNR/κ validation. | Keep unvalidated judges informational until calibrated ([02-07](../02-offline-evals/07-llm-as-a-judge.md)). |
 | **One-sided optimization** | Recall climbs while false refusals or unnecessary tool calls spike. | Suite contains only positive cases, no negative contrast cases. | Require balanced two-sided tasks in Step 1 of every sprint. |
 | **CI cost and latency blowup** | PRs queue for 45 minutes and API spend doubles. | Full multi-trial judge suite runs on every trivial commit. | Enforce the 4-tier CI trigger matrix and cache per-item runs. |
+| **Eval theater & wrong objective** | Dashboards turn green while user adoption stays flat. | Suite grades vanity metrics instead of real user value. | Align tasks to real user tickets and business outcomes. |
+
+Two real stories show how subtle **eval theater** and **wrong objectives** can be. Jason Liu describes an AI leader who maintained 23 evals, including *"talk like a pirate,"* while **75% of users** wanted spreadsheet reading ([Hard Truths](https://jxnl.co/writing/2025/03/05/ai-from-the-trenches/)). Chip Huyen cites LinkedIn learning users wanted *helpful* answers rather than merely *correct* ones. LinkedIn spent one month reaching 80% quality and four more months surpassing 95% ([AI Engineering Pitfalls](https://huyenchip.com/2025/01/16/ai-engineering-pitfalls.html)).
 
 ### 4.2 When NOT to write an eval
 
@@ -252,6 +282,12 @@ Macro rollout RACI lives in [Implementation Playbook §1](../05-decision-framewo
 | **Task author** | Product engineer, PM, or support lead | Converts tickets and failed traces into unambiguous, balanced 20–50 task additions. |
 | **Rubric owner ("benevolent dictator")** | Lead domain SME or PM | Resolves Pass/Fail ties, owns binary judge rubrics, and re-validates judges after criteria drift. |
 | **CI gate & suite curator** | Platform or AI engineer | Owns CI Gate Tiers 1–4, reviews graduation PRs, quarantines flakes, and runs quarterly pruning. |
+
+Three organizational rules separate high-performing EDD teams from stalled ones:
+
+1. **Write eval criteria into the PRD.** Dropbox and Box define eval tasks as the spec before coding begins ([Dropbox](https://www.braintrust.dev/customers/dropbox), [Box](https://www.braintrust.dev/customers/box)).
+2. **Stop committees from watering down rubrics.** Braintrust warns that too many stakeholders produce *"compromise-driven"* evals ([Evals Are the New PRD](https://www.braintrust.dev/blog/evals-are-the-new-prd)). Follow Airbnb's rule: *"If your experts disagree on a label, stop"* and let one rubric owner decide ([Airbnb](https://airbnb.tech/ai-ml/eval-driven-development-lessons-from-evaluating-genai-at-scale/)).
+3. **Tie product launches to agent readiness.** Intercom's Fin team uses an NPI Manager. A feature is *"shipped"* only once the agent answers questions about it accurately ([Intercom NPI](https://www.intercom.com/blog/npi-how-to-ensure-your-agent-is-ready-every-time-you-ship)).
 
 ### 5.3 Archetype delta notes
 
@@ -293,7 +329,13 @@ The 6-step loop and 4-tier CI structure stay identical across agents, while **wh
 - [Running Offline Experiments §10](../02-offline-evals/08-running-offline-experiments.md#10-regression-testing-in-cicd) — CI stages, paired statistics, and pytest patterns
 - [Agent Eval Environments & Graders](../02-offline-evals/09-agent-eval-environments-and-graders.md) — sandbox isolation and grader-hacking defenses
 - Matteo Vaccari (2026), [Tests as data: ensuring AI-generated code does what we want](https://martinfowler.com/articles/tests-as-data.html) — protecting test contracts from coding agents
-- Birgitta Böckeler (2026), [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) — feedforward guides, feedback sensors, and harness quality
+- Birgitta Böckeler (2026), [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) and [TDD inside the agent loop](https://martinfowler.com/articles/exploring-gen-ai/tdd-in-the-agent-loop.html) — sensor coverage, mutation testing, and limits of agent-run TDD
+- Kent Beck (2026), [Trust Is the Binding Constraint](https://newsletter.kentbeck.com/p/trust-is-the-binding-constraint) — the tweak paradox and small verified steps
+- Eugene Yan (2026), [Lessons from 12 Evals: Where They Break and What to Measure Instead](https://eugeneyan.com/writing/public-evals) — broken graders and hidden hallucinations in passing runs
+- LangChain Team (2025/2026), [Evaluating Deep Agents](https://www.langchain.com/blog/evaluating-deep-agents-our-learnings) and [Agent Evaluation Readiness Checklist](https://www.langchain.com/blog/agent-evaluation-readiness-checklist) — single-step unit evals, VCR replay, and N-1 multi-turn testing
+- Airbnb Engineering (2026), [From weeks to a day](https://airbnb.tech/ai-ml/from-weeks-to-a-day-how-we-made-llm-evaluation-fast-enough-to-iterate-on/) — eliminating judge self-drift via per-sample caching
+- Will Larson (2025), [Building an internal agent: Evals to validate workflows](https://lethain.com/agents-evals/) — candid friction using non-deterministic evals as CI blockers
+- Jason Liu (2025), [Hard Truths From the AI Trenches](https://jxnl.co/writing/2025/03/05/ai-from-the-trenches/) — avoiding eval theater and focusing on real user needs
 - Thoughtworks Technology Radar (Nov 2026), [Tests as data over tests as code](https://www.thoughtworks.com/radar/techniques/tests-as-data-over-tests-as-code) and [Harness quality evaluation](https://www.thoughtworks.com/radar/techniques/harness-quality-evaluation)
 - George Fahmy & Yury Selivanov (Vercel, 2026), [Agents are users, so your software needs evals](https://vercel.com/blog/agent-evals) — agentic testing pyramid and verifier isolation
 - Ryan Lopopolo (OpenAI, 2026), [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) — feedback loops and control systems for coding agents
