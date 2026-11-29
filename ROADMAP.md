@@ -33,7 +33,7 @@ These pages describe a field that changes monthly. Re-verify their sources, date
 
 - [ ] **Decision model evals** (`research/02-offline-evals/10-decision-model-evals.md`). Check new products, the Artificial Analysis Decision Index, and whether vendors now publish calibration metrics.
 - [ ] **Long-horizon and research agent evals** (`research/02-offline-evals/11-long-horizon-and-research-agent-evals.md`). Many sources are 2025–2026 preprints. Check for peer-reviewed versions and new benchmarks.
-- [ ] **Tool status table** (`research/06-tooling-landscape/01-eval-and-observability-tools.md`). Check ownership changes and retirements. OpenAI hosted Evals shuts down on November 30, 2026.
+- [ ] **Tool status table** (`research/07-tooling-landscape/01-eval-and-observability-tools.md`). Check ownership changes and retirements. OpenAI hosted Evals shuts down on November 30, 2026.
 
 ---
 

@@ -200,7 +200,7 @@ Note that systematic evaluation does **not** mean turning on 30 generic metrics 
 
 High-performing AI teams follow a three-step loop: **Analyze → Measure → Improve**. Practitioners such as Hamel Husain and Shreya Shankar popularized this *error-analysis-first* approach ([AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/)).
 
-> **Note on names:** Some people call any eval-centric workflow "eval-driven development" (EDD). In the strict sense, EDD means *writing evaluators before you build a feature*, like test-driven development. Husain and Shankar advise against that in general: you cannot predict how an LLM will fail, so you write evals for failures you have **observed**. This guide uses the error-analysis loop below.
+> **Note on names:** Practitioners use "eval-driven development" (EDD) in two ways. Strict upfront EDD writes evaluators before building a feature. Husain and Shankar advise against that for open-ended LLM quality because criteria drift while reading outputs ([AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/#q-should-i-practice-eval-driven-development)). Loose EDD gates every change with automated evals. In practice, write deterministic contracts upfront and author LLM judges after error analysis. See [06 · Eval-Driven Development](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#1-what-edd-is-and-the-strict-vs-loose-debate) for the full sprint workflow.
 
 ```mermaid
 flowchart LR

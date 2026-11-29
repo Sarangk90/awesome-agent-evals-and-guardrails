@@ -44,7 +44,7 @@ Short on time? Read the "What to do first" and "Getting started" sections in 01 
 - **Upstream:** [Offline evals](../02-offline-evals/README.md) define the target metrics that online evals approximate. [LLM-as-a-judge](../02-offline-evals/07-llm-as-a-judge.md) explains how to build and validate the judges you run online.
 - **Sideways:** [Guardrails](../04-guardrails/README.md) run synchronous checks and act on them at request time. Their decisions provide valuable online signals here.
 - **Downstream:** Route online failures, user feedback, and drift findings into [Datasets](../01-datasets/README.md) through the [production data flywheel](../01-datasets/04-production-data-flywheel.md).
-- **Decisions:** Consult the [Eval selection decision tree](../05-decision-framework/01-eval-selection-decision-tree.md), [Maturity model](../05-decision-framework/05-maturity-model.md), and [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md).
+- **Decisions:** Consult the [Eval selection decision tree](../05-decision-framework/01-eval-selection-decision-tree.md), [Maturity model](../05-decision-framework/05-maturity-model.md), and [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md).
 
 ```mermaid
 flowchart LR

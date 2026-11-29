@@ -592,4 +592,4 @@ A gate of "0" or "≈ 0" is a statement about your sample, not the true rate. Wi
     - [Output guardrails](../04-guardrails/04-output-guardrails.md)
     - [Retrieval and context guardrails](../04-guardrails/03-retrieval-and-context-guardrails.md)
     - [Agent tool and trajectory evals](./04-agent-tool-and-trajectory-evals.md)
-    - [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+    - [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)

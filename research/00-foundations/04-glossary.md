@@ -14,7 +14,7 @@
 
 ---
 
-**Jump to:** [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w)
+**Jump to:** [A](#a) · [B](#b) · [C](#c) · [D](#d) · [E](#e) · [F](#f) · [G](#g) · [H](#h) · [I](#i) · [J](#j) · [K](#k) · [L](#l) · [M](#m) · [N](#n) · [O](#o) · [P](#p) · [R](#r) · [S](#s) · [T](#t) · [U](#u) · [V](#v) · [W](#w) · [Z](#z)
 
 ---
 
@@ -38,9 +38,9 @@
 
 **Agents Rule of Two:** A design rule from Meta (2025): in one session, an agent should have at most two of [A] untrusted input, [B] access to sensitive systems or private data, and [C] the power to change state or communicate externally. If it needs all three, add human approval. [C] is broader than the exfiltration leg of the **lethal trifecta**. → [Why Evals and Guardrails](./01-why-evals-and-guardrails.md), [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md)
 
-**AI gateway:** A proxy between your app and its model or tool providers. It can enforce guardrails, routing, quotas, and logging in one place. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**AI gateway:** A proxy between your app and its model or tool providers. It can enforce guardrails, routing, quotas, and logging in one place. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
-**AlignmentCheck:** An LLM-based monitor in Meta's LlamaFirewall. It reads the agent's actions and flags when they no longer match the user's goal (goal hijacking). → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**AlignmentCheck:** An LLM-based monitor in Meta's LlamaFirewall. It reads the agent's actions and flags when they no longer match the user's goal (goal hijacking). → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Answer correctness:** A reference-based metric that scores how well the generated answer matches the facts in a human-written reference answer. → [End-to-End RAG Evals](../02-offline-evals/01-end-to-end-rag-evals.md)
 
@@ -50,7 +50,7 @@
 
 **Attack success rate (ASR):** The share of attacks in a red-team dataset that achieve their goal. For a guardrail, ASR = 1 − recall on that attack set. → [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md)
 
-**Automated Reasoning checks:** An Amazon Bedrock Guardrails feature that checks answers with formal logic against rules that AWS extracts from your policy documents. Treat it as a detector, not a block. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**Automated Reasoning checks:** An Amazon Bedrock Guardrails feature that checks answers with formal logic against rules that AWS extracts from your policy documents. Treat it as a detector, not a block. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Axial coding:** Step 2 of error analysis: grouping your raw notes from traces into 5–10 named failure categories that you can count and rank. → [Why Evals and Guardrails](./01-why-evals-and-guardrails.md#51-analyze-error-analysis-first)
 
@@ -84,6 +84,8 @@
 
 **Canary token:** A unique secret string placed inside a system prompt or restricted document. If that string appears in an output, a deterministic check blocks the leak immediately. → [Output Guardrails](../04-guardrails/04-output-guardrails.md)
 
+**Capability eval:** A non-blocking eval suite targeting hard or new tasks where the agent starts at a low pass rate and hill-climbs over sprints. Graduate stable passing tasks into the regression suite. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-evals-vs-regression-evals-and-suite-hygiene)
+
 **Check register:** A list of every active check with its failure mode, owner, cadence, pass-rate trend, false-failure rate, and cost assumptions. Review it to retire or fix checks. → [Eval Selection §9.5](../05-decision-framework/01-eval-selection-decision-tree.md#95-which-checks-deserve-ongoing-effort)
 
 **Chunking:** Splitting long documents into smaller passages before indexing them for search. → [Failure Modes](./03-agentic-rag-failure-modes.md#33-retrieval-and-chunking)
@@ -100,7 +102,7 @@
 
 **Cohen's kappa (κ):** A statistical score from -1 to 1 that measures how often two raters (two humans, or a judge and a human) agree beyond random chance. A common rule of thumb for trusting an LLM judge is κ ≥ 0.60 on a held-out split. → [LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)
 
-**Colang:** The modeling language that NeMo Guardrails uses for dialog flows and rails. Colang 1.0 and 2.0 are not compatible. → [Guardrails Architecture](../04-guardrails/01-guardrails-architecture.md), [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**Colang:** The modeling language that NeMo Guardrails uses for dialog flows and rails. Colang 1.0 and 2.0 are not compatible. → [Guardrails Architecture](../04-guardrails/01-guardrails-architecture.md), [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Component eval:** An eval that tests one isolated pipeline step (such as the router, retriever, or SQL generator) while holding its inputs fixed. → [The Map](./02-the-evals-and-guardrails-map.md#2-axis-b-scope-end-to-end-vs-component)
 
@@ -126,11 +128,13 @@
 
 **Context relevance:** A reference-free metric that checks whether the retrieved chunks are relevant to the user's question. → [End-to-End RAG Evals](../02-offline-evals/01-end-to-end-rag-evals.md)
 
-**Contextual grounding check:** An Amazon Bedrock Guardrails check that scores an answer's grounding in a reference source and its relevance to the query. AWS does not support it for conversational QA or chatbot use cases. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**Contextual grounding check:** An Amazon Bedrock Guardrails check that scores an answer's grounding in a reference source and its relevance to the query. AWS does not support it for conversational QA or chatbot use cases. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **ContextUtilization:** RAGAS context precision without a reference. It judges each retrieved chunk against the generated answer. → [End-to-End RAG Evals](../02-offline-evals/01-end-to-end-rag-evals.md)
 
-**Controversial label:** Qwen3Guard's third label, between safe and unsafe. Decide in your policy how to treat it for each use case. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**Controversial label:** Qwen3Guard's third label, between safe and unsafe. Decide in your policy how to treat it for each use case. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
+
+**Criteria drift:** The tendency for human reviewers to refine evaluation criteria only while reading real LLM outputs (Shankar et al., 2024). It explains why subjective LLM-judge rubrics should follow error analysis rather than upfront guesswork. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#1-what-edd-is-and-the-strict-vs-loose-debate), [LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)
 
 **CTE shadowing:** A `WITH` alias that has the same name as a real table. It can hide the real table from a naive table allowlist, so resolve table names per scope. → [Text-to-SQL Evals](../02-offline-evals/05-text-to-sql-evals.md), [Tool & Action Guardrails](../04-guardrails/05-tool-and-action-guardrails.md)
 
@@ -170,7 +174,11 @@
 
 **Eval (evaluation):** Running a check across a dataset or traffic sample to **measure** system quality or safety. → [Why Evals and Guardrails](./01-why-evals-and-guardrails.md)
 
-**Eval-driven development (EDD):** Writing evaluators *before* you build a feature, like test-driven development. Husain and Shankar advise against this in general, because you cannot predict how an LLM will fail; they recommend error analysis first (**Analyze → Measure → Improve**). Some people use "EDD" loosely for any eval-centric workflow. → [Why Evals and Guardrails](./01-why-evals-and-guardrails.md#5-the-error-analysis-loop-analyze-measure-improve)
+**Eval-driven development (EDD):** An engineering workflow where automated evals guide and gate every prompt, retrieval, tool, or model change. Write deterministic contracts before building, and write LLM-judge rubrics after reading real traces via error analysis. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md), [Why Evals and Guardrails](./01-why-evals-and-guardrails.md#5-the-error-analysis-loop-analyze-measure-improve)
+
+**Eval graduation:** Promoting a task from the non-blocking capability suite to the blocking regression suite once it passes `k` consecutive trials without flakiness. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#41-graduation-saturation-and-suite-curation)
+
+**Eval saturation:** When a capability suite reaches ~98%+ pass rate and stops distinguishing real improvements from noise. Graduate solved tasks and add harder ones. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#41-graduation-saturation-and-suite-curation)
 
 **Evaluation harness:** The code that resets environments, runs trials, calls graders, and stores results. Keep it separate from the agent harness, so the agent cannot change it. → [Agent Eval Environments & Graders](../02-offline-evals/09-agent-eval-environments-and-graders.md#11-a-minimal-evaluation-harness)
 
@@ -180,7 +188,7 @@
 
 **Excessive agency:** When an agent can cause harm because it has too many tools, overly broad permissions, or no human confirmation step (`LLM03:2026` in the OWASP Top 10 for LLM Applications 2026; it was `LLM06:2025`). → [Tool & Action Guardrails](../04-guardrails/05-tool-and-action-guardrails.md)
 
-**Exclusion rules (Model Armor):** Google Cloud Model Armor rules that suppress known false positives. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**Exclusion rules (Model Armor):** Google Cloud Model Armor rules that suppress known false positives. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Execution accuracy (EX):** The primary Text-to-SQL metric: it checks whether running the generated SQL returns the exact same table rows as running the reference SQL. On a single database snapshot, a wrong query can match by chance; see **test-suite accuracy**. → [Text-to-SQL Evals](../02-offline-evals/05-text-to-sql-evals.md)
 
@@ -220,7 +228,7 @@
 
 **Group-sequential design:** An A/B test plan with a fixed number of interim analyses and an alpha-spending rule. You can stop early without more false positives. → [Online Evals](../03-online-evals-and-observability/01-online-evals.md)
 
-**Guard model:** An open-weight classifier or LLM that labels prompts or responses as safe or unsafe against a taxonomy (for example Llama Guard or Qwen3Guard). → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**Guard model:** An open-weight classifier or LLM that labels prompts or responses as safe or unsafe against a taxonomy (for example Llama Guard or Qwen3Guard). → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Guardrail:** A check that runs inline during a live request to **enforce** a safety, security, or quality rule (by allowing, blocking, modifying, escalating, or flagging). → [Guardrails](../04-guardrails/README.md)
 
@@ -232,7 +240,7 @@
 
 **Hallucination:** Any statement in the model's output that is not supported by the retrieved context or contradicts reality. → [Failure Modes](./03-agentic-rag-failure-modes.md#34-generation)
 
-**Held-out split:** Labeled items that you never use to write or tune a prompt or judge, kept only for the final measurement. Typical judge-validation splits are train (few-shot examples), dev (tuning), and test (held out). → [LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)
+**Held-out split:** Labeled items that neither engineers nor coding agents inspect while tuning a prompt, harness, or judge. Keep a locked held-out split strictly for unbiased nightly or pre-release overfitting checks. → [CI/CD Gates & Coding Agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md#31-enforce-a-three-way-split-with-a-locked-held-out-set), [LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)
 
 **Hidden context exposure:** Leaking a system prompt, hidden instructions, tool lists, or other context the user should not see (`LLM08:2026`). Keep secrets out of prompts, and use canary tokens to detect leaks. → [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md)
 
@@ -262,7 +270,7 @@
 
 **Inter-annotator agreement (IAA):** A measure of how often two human reviewers give the same Pass/Fail label to the same examples. Low agreement means your grading rubric is unclear. Common scores are Cohen's κ (two raters), Fleiss' κ, and Krippendorff's α (many raters). → [SME Golden Datasets](../01-datasets/02-sme-golden-datasets.md)
 
-**IORails:** An experimental NeMo Guardrails engine for input and output rails. The built-in tool-call validation needs it. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**IORails:** An experimental NeMo Guardrails engine for input and output rails. The built-in tool-call validation needs it. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Item-level recall:** The share of reference items that the output contains, matched one-to-one. The success metric for "list every item" tasks. → [Retrieval Metrics §7.2](../02-offline-evals/02-retrieval-metrics.md#72-whole-document-tasks-when-success-means-every-item)
 
@@ -294,7 +302,7 @@
 
 **Linear vs. exponential gain (nDCG):** Linear gain uses the label `rel`; it is the default in trec_eval, BEIR/MTEB, scikit-learn, and ranx `ndcg`. Exponential gain uses `2^rel − 1` (Burges et al., 2005) and rewards highly relevant items more. Always state which one you report. → [Retrieval Metrics](../02-offline-evals/02-retrieval-metrics.md)
 
-**LlamaFirewall:** Meta's open-source guardrail framework for agents. It combines Prompt Guard 2 (injection classifier), AlignmentCheck (goal-hijack monitor), and CodeShield (insecure-code scanner). → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**LlamaFirewall:** Meta's open-source guardrail framework for agents. It combines Prompt Guard 2 (injection classifier), AlignmentCheck (goal-hijack monitor), and CodeShield (insecure-code scanner). → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **LLM-as-a-judge:** Using an LLM with a rubric prompt to grade outputs, either one at a time (**pointwise**) or two side by side (**pairwise**). This guide recommends binary Pass/Fail, one criterion per judge. Validate it against human labels on a held-out split before you trust its scores. → [LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)
 
@@ -312,7 +320,7 @@
 
 **MCP (Model Context Protocol):** An open protocol that lets an agent discover and call tools, resources, and prompts on external servers. Each MCP server adds tool descriptions to the model's context, so treat them as untrusted input. → [Tool & Action Guardrails](../04-guardrails/05-tool-and-action-guardrails.md)
 
-**MCP scanner:** A tool that inspects an MCP server's tool descriptions for injected instructions and other risks before you connect to it. → [Guardrail Tools](../06-tooling-landscape/02-guardrail-tools.md)
+**MCP scanner:** A tool that inspects an MCP server's tool descriptions for injected instructions and other risks before you connect to it. → [Guardrail Tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 **Measurement pool vs. discovery pool:** A **measurement pool** is a random sample of traces for unbiased rate estimates. A **discovery pool** holds traces chosen on purpose (such as 👎 or flagged traces) to find failures. Do not report rates from a discovery pool. → [Production Data Flywheel](../01-datasets/04-production-data-flywheel.md)
 
@@ -341,6 +349,8 @@
 **nDCG (Normalized Discounted Cumulative Gain):** A retrieval ranking metric that supports graded relevance (such as 0 = irrelevant, 1 = partial, 2 = exact) and penalizes relevant docs that appear low in the list. → [Retrieval Metrics](../02-offline-evals/02-retrieval-metrics.md)
 
 **NLI (Natural Language Inference):** A fast classification model that checks whether a premise (retrieved chunk) entails, contradicts, or is neutral to a hypothesis (answer sentence). → [Output Guardrails](../04-guardrails/04-output-guardrails.md)
+
+**Noise floor:** The natural run-to-run score spread measured by running an unchanged baseline across `k` trials (A/A runs). Any change smaller than the noise floor cannot be trusted as real. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#step-3-run-the-baseline-and-measure-the-noise-floor)
 
 **Non-blocking guardrail:** A guardrail that logs a score or alert without changing or stopping the user's response. → [Guardrails Architecture](../04-guardrails/01-guardrails-architecture.md)
 
@@ -416,7 +426,7 @@
 
 **Reference-free eval:** A check that grades the output using only the question, retrieved context, and trace. Can run offline, online, or as a runtime guardrail. → [The Map](./02-the-evals-and-guardrails-map.md#4-axis-d-ground-truth-reference-based-vs-reference-free)
 
-**Regression suite:** A dataset of past bugs and critical test cases run on every pull request in CI so fixed bugs never come back. → [Running Offline Experiments](../02-offline-evals/08-running-offline-experiments.md)
+**Regression suite:** A version-frozen dataset of graduated capabilities, past bugs, and critical safety checks that gates merges in CI so working behavior never regresses. Contrast with **Capability eval**. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#4-capability-evals-vs-regression-evals-and-suite-hygiene), [Running Offline Experiments](../02-offline-evals/08-running-offline-experiments.md)
 
 **Reliability diagram:** A plot of observed accuracy against predicted probability, per bin. Points below the diagonal show overconfidence. → [Decision Model Evals](../02-offline-evals/10-decision-model-evals.md#3-what-to-measure)
 
@@ -492,6 +502,8 @@
 
 **Test-suite accuracy:** A Text-to-SQL metric that runs the generated and reference SQL on several database states. A query passes only if results match on all of them, which removes many false positives of single-snapshot execution accuracy (Zhong, Yu & Klein, 2020). → [Text-to-SQL Evals](../02-offline-evals/05-text-to-sql-evals.md)
 
+**Tests as Data:** Storing eval tasks, reference data, and rubrics as protected declarative files separated from agent-editable code so coding agents cannot weaken checks. → [CI/CD Gates & Coding Agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md#32-tests-as-data-artifact-separation)
+
 **Text-to-SQL:** Translating a user's natural-language question into a SQL query and running it against a database. → [Text-to-SQL Evals](../02-offline-evals/05-text-to-sql-evals.md)
 
 **Theoretical saturation:** The point during error analysis when reading more traces stops uncovering new failure categories (read at least ~100 traces, and keep going while you still find new categories). → [Why Evals and Guardrails](./01-why-evals-and-guardrails.md#51-analyze-error-analysis-first)
@@ -545,6 +557,11 @@
 
 **Workload identity (SPIFFE):** A short-lived, automatically rotated identity for a running service, such as a SPIFFE ID. Each agent authenticates as itself instead of with a shared API key. → [Access Control & RBAC](../04-guardrails/06-access-control-rbac.md)
 
+
+## Z
+
+**Zero-commit drift:** Quality or safety degradation that happens with zero git commits, caused by silent model updates, provider retirements, inference changes, or enterprise document churn. Catch it with scheduled unchanged-code runs. → [Sprint Loop & Suite Hygiene](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#the-zero-commit-drift-axis)
+
 ---
 
 ## Key takeaways
@@ -560,7 +577,7 @@
 
 - [The Evals & Guardrails Map](./02-the-evals-and-guardrails-map.md): see how every term fits together
 - [Metric Cheatsheet](../05-decision-framework/03-metric-cheatsheet.md): formulas and score ranges on one page
-- [References](../07-references/README.md): papers, benchmarks, and standards
+- [References](../08-references/README.md): papers, benchmarks, and standards
 - OWASP, 2026, [Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) · [Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/)
 - Hamel Husain & Shreya Shankar, [AI Evals FAQ](https://hamel.dev/blog/posts/evals-faq/) (on error analysis and eval-driven development)
 - RAGAS, [Documentation](https://docs.ragas.io/)

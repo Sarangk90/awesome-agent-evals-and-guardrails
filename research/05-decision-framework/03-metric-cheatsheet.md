@@ -381,7 +381,7 @@ Treat these sampling rates as starting heuristics ([online evals §4.2](../03-on
     - [Running offline experiments](../02-offline-evals/08-running-offline-experiments.md)
     - [Dataset strategy §5: sizing and statistics](../01-datasets/01-dataset-strategy.md#5-sizing-and-statistics)
     - [Guardrails](../04-guardrails/README.md)
-    - [Tooling landscape](../06-tooling-landscape/README.md)
+    - [Tooling landscape](../07-tooling-landscape/README.md)
 - Es et al., [RAGAS (arXiv:2309.15217)](https://arxiv.org/abs/2309.15217)
 - Zheng et al., [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (arXiv:2306.05685)](https://arxiv.org/abs/2306.05685)
 - Chen et al., [Evaluating Large Language Models Trained on Code (arXiv:2107.03374)](https://arxiv.org/abs/2107.03374), the unbiased pass@k estimator

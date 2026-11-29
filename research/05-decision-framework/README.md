@@ -32,6 +32,7 @@ This section uses one running example across all guides: an **internal enterpris
 | **Unsure whether a score change is real** | [Statistics for release gates](./03-metric-cheatsheet.md#29-statistics-for-release-gates) | [Running offline experiments](../02-offline-evals/08-running-offline-experiments.md) |
 | **Short on budget or SME time** | [Budget section](./01-eval-selection-decision-tree.md#9-budget-making-the-plan-affordable) and [which dataset at which stage](./01-eval-selection-decision-tree.md#7-decision-which-dataset-at-which-stage) | [Synthetic datasets](../01-datasets/03-synthetic-datasets.md) |
 | **A lead planning a roadmap / reporting status** | [Maturity model](./05-maturity-model.md) (run the scorecard) | [Playbook RACI & 30/60/90 plan](./04-implementation-playbook.md#1-roles-and-raci) |
+| **Shipping a prompt, retriever, or tool PR in a sprint** | [Eval-driven development: sprint loop](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md) | [CI/CD gates & coding agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md) |
 
 ## Files in this section
 
@@ -69,5 +70,6 @@ flowchart LR
 | Detailed metric cards (formulas, examples, pitfalls) | [02-offline-evals](../02-offline-evals/README.md) |
 | Production evals, tracing, feedback, monitoring | [03-online-evals-and-observability](../03-online-evals-and-observability/README.md) |
 | How each guardrail works | [04-guardrails](../04-guardrails/README.md) |
-| Which tools implement what | [06-tooling-landscape](../06-tooling-landscape/README.md) |
-| Papers, posts, standards | [07-references](../07-references/README.md) |
+| Day-to-day sprint EDD workflow, CI gates, and coding-agent controls | [06-eval-driven-development](../06-eval-driven-development/README.md) |
+| Which tools implement what | [07-tooling-landscape](../07-tooling-landscape/README.md) |
+| Papers, posts, standards | [08-references](../08-references/README.md) |

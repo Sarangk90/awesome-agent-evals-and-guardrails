@@ -1,4 +1,4 @@
-# 06 · Tooling Landscape
+# 07 · Tooling Landscape
 
 > **TL;DR**
 >
@@ -71,4 +71,4 @@ Public benchmarks and vendor demos tell you very little about your production tr
 - Review the concepts behind every eval tool in [02-offline-evals](../02-offline-evals/README.md) and [03-online-evals-and-observability](../03-online-evals-and-observability/README.md).
 - Review the concepts behind every guardrail tool in [04-guardrails](../04-guardrails/README.md).
 - See where tool choice fits into a rollout in [Implementation playbook](../05-decision-framework/04-implementation-playbook.md) and [Maturity model](../05-decision-framework/05-maturity-model.md).
-- Explore papers, standards, blogs, and courses in [07-references](../07-references/README.md).
+- Explore papers, standards, blogs, and courses in [08-references](../08-references/README.md).

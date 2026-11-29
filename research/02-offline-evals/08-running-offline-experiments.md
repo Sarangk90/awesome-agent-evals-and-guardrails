@@ -60,7 +60,7 @@ If you cannot reproduce an evaluation run, you cannot trust any comparison again
 | **Operational** | latency (end-to-end and per step), tokens in/out, cost, retries, tool-call counts | Budgets and trade-offs |
 | **Run meta** | seed(s), repeat index, timestamp, who/what triggered it (PR, nightly) | Non-determinism and audit |
 
-**Tooling:** Dedicated evaluation platforms (such as LangSmith, Braintrust, Arize Phoenix, W&B Weave, MLflow GenAI evaluation, and promptfoo) provide built-in dataset experiment tracking. You can also start with git-tracked config files, JSONL output logs, and a summary script (see [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md)). Always persist **per-item** outputs and scores, not just aggregate averages.
+**Tooling:** Dedicated evaluation platforms (such as LangSmith, Braintrust, Arize Phoenix, W&B Weave, MLflow GenAI evaluation, and promptfoo) provide built-in dataset experiment tracking. You can also start with git-tracked config files, JSONL output logs, and a summary script (see [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md)). Always persist **per-item** outputs and scores, not just aggregate averages.
 
 **Cache intermediate steps** to reduce cost and variance. When you test a generation-only change, reuse cached retrieval outputs from the baseline run. When you test a retrieval change, compute fast retrieval metrics first and run generation plus LLM judges only if retrieval improves.
 
@@ -420,7 +420,7 @@ Every time you inspect failed items and tweak your prompt to fix them, informati
 
 ### 10.1 Stages
 
-These are CI **stages**, not the Tier 1–3 risk tiers used elsewhere in this repo.
+These are CI **stages**, not the Tier 1–3 risk tiers used elsewhere in this repo. For the 4-tier sprint CI matrix and stage mapping, see [CI/CD Gates, Coding Agents & Practice](../06-eval-driven-development/02-ci-gates-and-coding-agents.md#1-tiered-cicd-gates).
 
 | Stage | Trigger | Contents | Runtime target (heuristic) | Gate type |
 |---|---|---|---|---|
@@ -434,7 +434,7 @@ These are CI **stages**, not the Tier 1–3 risk tiers used elsewhere in this re
 Combine three gate types in your CI pipeline:
 
 1. **Critical zero-tolerance gates:** Block pull requests on any RBAC leak, unsafe SQL, fabricated citation ID, injection compliance, or invalid schema. Also block when an item in a critical slice passed on the baseline and fails on the variant.
-2. **Absolute floor gates:** Enforce minimum acceptable quality bars (`faithfulness ≥ 0.85`, `execution_accuracy ≥ 0.75`, `p95_latency ≤ 5.0s`). These are starting rules of thumb; calibrate them on your data and set them below the baseline by more than the run-to-run noise.
+2. **Absolute floor gates:** Enforce minimum quality bars (`faithfulness ≥ 0.85`, `execution_accuracy ≥ 0.75`, `p95_latency ≤ 5.0s`). Apply floors **only on a frozen regression suite or fixed critical slice**. Appending hard capability tasks lowers global averages with zero code change ([EDD §4.2](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#42-why-global-absolute-pass-rate-gates-break)). Calibrate floors on your data, below baseline by more than run-to-run noise.
 3. **Relative non-regression gates:** Compare against a baseline that you **re-ran on the same dataset version and judge version**. Use a paired test: a one-sided McNemar test for pass/fail metrics, or the lower bound of a paired bootstrap CI for continuous metrics (§5). A fixed rule such as "Δ ≥ −2 points" is valid only when you state `n` and the measured noise. Measure the noise by running the baseline against itself 3 to 5 times (A/A runs).
 
 A "no significant regression" test is weak on small sets, because it cannot detect real regressions with low power (§5.1). Use it in the full suite with a powered `n`, not on a 50-item smoke set.
@@ -756,7 +756,7 @@ Run this checklist before you trust a new eval, and again when you change its ta
 - **In this repo:**
     - [Dataset strategy](../01-datasets/01-dataset-strategy.md) (dataset sizing)
     - [Agent tool & trajectory evals](./04-agent-tool-and-trajectory-evals.md) (pass@k and pass^k)
-    - [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md)
+    - [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md)
     - [Implementation playbook](../05-decision-framework/04-implementation-playbook.md)
     - [Maturity model](../05-decision-framework/05-maturity-model.md)
     - [Online evals](../03-online-evals-and-observability/01-online-evals.md)

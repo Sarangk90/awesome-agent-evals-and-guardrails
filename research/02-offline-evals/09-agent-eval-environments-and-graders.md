@@ -398,7 +398,7 @@ Move a task from the capability suite to the regression suite when the agent pas
 | **[OSWorld](https://arxiv.org/abs/2404.07972)** | Real desktop VMs with per-task evaluation scripts | A7 computer-use agents |
 | **[AgentDojo](https://arxiv.org/abs/2406.13352)** | Tasks plus injection attacks, with utility and attack success rate | Security evals for any tool agent |
 
-Public benchmarks show general ability. They do not replace tasks built from your own tools, data, and failures. See the full [Tooling Landscape](../06-tooling-landscape/01-eval-and-observability-tools.md).
+Public benchmarks show general ability. They do not replace tasks built from your own tools, data, and failures. See the full [Tooling Landscape](../07-tooling-landscape/01-eval-and-observability-tools.md).
 
 ---
 

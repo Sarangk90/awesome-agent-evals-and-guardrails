@@ -559,4 +559,4 @@ flowchart LR
 - Eugene Yan, [Evaluating the Effectiveness of LLM-Evaluators](https://eugeneyan.com/writing/llm-evaluators/): how to validate any tool's LLM judge
 - OpenAI, [Evaluation best practices](https://developers.openai.com/api/docs/guides/evaluation-best-practices)
 - Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
-- [References](../07-references/README.md): full curated reading list
+- [References](../08-references/README.md): full curated reading list

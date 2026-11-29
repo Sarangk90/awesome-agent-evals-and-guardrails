@@ -16,7 +16,7 @@
     - How to set thresholds from costs and evaluate an escalation path
     - What is still unknown about this category
 - **Prerequisites:** [LLM-as-a-judge](./07-llm-as-a-judge.md), [Running offline experiments](./08-running-offline-experiments.md)
-- **Related:** [Guardrails architecture: cascades](../04-guardrails/01-guardrails-architecture.md#53-short-circuit-cheap-to-expensive-cascades), [Eval selection](../05-decision-framework/01-eval-selection-decision-tree.md), [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+- **Related:** [Guardrails architecture: cascades](../04-guardrails/01-guardrails-architecture.md#53-short-circuit-cheap-to-expensive-cascades), [Eval selection](../05-decision-framework/01-eval-selection-decision-tree.md), [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 ---
 

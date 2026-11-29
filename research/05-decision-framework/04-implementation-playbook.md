@@ -14,7 +14,7 @@
     - Pre-launch readiness criteria and rollout/rollback criteria
     - Common evaluation anti-patterns to avoid
 - **Prerequisites:** [Why evals and guardrails](../00-foundations/01-why-evals-and-guardrails.md), [Eval selection](./01-eval-selection-decision-tree.md), [Guardrail selection](./02-guardrail-selection-decision-tree.md)
-- **Related:** [Maturity model](./05-maturity-model.md), [Metric cheatsheet](./03-metric-cheatsheet.md), [Running offline experiments](../02-offline-evals/08-running-offline-experiments.md), [Production data flywheel](../01-datasets/04-production-data-flywheel.md), [Agent archetypes](../00-foundations/05-agent-archetypes.md) (if your agent is not a RAG assistant)
+- **Related:** [Eval-driven development](../06-eval-driven-development/README.md) (daily sprint inner loop, distinct from this macro rollout plan), [Maturity model](./05-maturity-model.md), [Metric cheatsheet](./03-metric-cheatsheet.md), [Running offline experiments](../02-offline-evals/08-running-offline-experiments.md), [Production data flywheel](../01-datasets/04-production-data-flywheel.md), [Agent archetypes](../00-foundations/05-agent-archetypes.md) (if your agent is not a RAG assistant)
 
 ---
 
@@ -141,7 +141,7 @@ You cannot evaluate an agent that you cannot inspect. Capture these fields on ev
 - [ ] Record the final response, citations, and all guardrail decisions.
 - [ ] Attach version metadata for the application, search index, and database snapshot.
 
-Use OpenTelemetry-compatible instrumentation so you can switch observability backends without rewriting code ([eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md)).
+Use OpenTelemetry-compatible instrumentation so you can switch observability backends without rewriting code ([eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md)).
 
 ### 1.2 First golden set (20–50 examples, growing toward 100)
 
@@ -319,7 +319,7 @@ flowchart LR
 |---|---|---|
 | **Hard gate** | Require 100% pass rate / 0 failures (RBAC leaks, unsafe SQL, unapproved or unconfirmed actions, critical schema validity). Size the set with the rule of three: a "<1%" claim needs ≥ 300 independent cases | Enforces non-negotiable safety rules |
 | **Regression gate** | Block on any new failure on a critical item. For other items, block when a paired test (McNemar for pass/fail, paired bootstrap for scores) shows a significant drop vs `main` on the same examples, or when the drop exceeds a threshold larger than the A/A noise band. Use Benjamini–Hochberg across slices | Prevents silent quality decay without blocking on noise |
-| **Absolute gate** | Require the Wilson lower bound (or the point estimate, if you state it) to meet the Phase 0 target | Enforces your minimum release quality bar |
+| **Absolute gate** | Require the Wilson lower bound (or stated point estimate) to meet the Phase 0 target on a **frozen regression suite** ([EDD §4.2](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md#42-why-global-absolute-pass-rate-gates-break)) | Enforces your minimum release quality bar |
 | **Informational** | Report the score in CI output without blocking merges | Tracks new or unvalidated experimental metrics |
 
 Run **model version upgrades, embedding updates, and search index rebuilds** through the exact same CI gates as application code changes. The stage names match [running offline experiments §10.1](../02-offline-evals/08-running-offline-experiments.md#101-stages); gate design details are in [§10.2](../02-offline-evals/08-running-offline-experiments.md#102-designing-gates). Binary verdicts per item aggregate to rates, so gates act on rates and their intervals.

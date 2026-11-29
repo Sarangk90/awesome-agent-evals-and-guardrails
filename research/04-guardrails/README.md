@@ -13,7 +13,7 @@
     - Deterministic RBAC
     - OWASP threat modeling
 - **Prerequisites:** [Why evals and guardrails](../00-foundations/01-why-evals-and-guardrails.md), [The evals and guardrails map](../00-foundations/02-the-evals-and-guardrails-map.md)
-- **Related:** [Offline evals](../02-offline-evals/README.md), [Online evals & observability](../03-online-evals-and-observability/README.md), [Guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md), [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+- **Related:** [Offline evals](../02-offline-evals/README.md), [Online evals & observability](../03-online-evals-and-observability/README.md), [Guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md), [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 ---
 
@@ -63,4 +63,4 @@ flowchart LR
 
 - **Measure guardrails with your eval machinery.** Use labeled should-block and should-allow datasets ([01-datasets](../01-datasets/README.md)), offline experiments ([02-offline-evals/08-running-offline-experiments.md](../02-offline-evals/08-running-offline-experiments.md)), and online block-rate monitoring ([03-online-evals-and-observability](../03-online-evals-and-observability/README.md)).
 - **Pair output guardrails with their offline metric twins.** Groundedness matches faithfulness ([02-offline-evals/01-end-to-end-rag-evals.md](../02-offline-evals/01-end-to-end-rag-evals.md)). Citation verification matches citation adherence ([02-offline-evals/06-instruction-and-citation-adherence.md](../02-offline-evals/06-instruction-and-citation-adherence.md)). Toxicity filtering matches safety evals ([02-offline-evals/03-generation-quality-and-safety-evals.md](../02-offline-evals/03-generation-quality-and-safety-evals.md)).
-- **Select and implement tools systematically.** Use the [guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md) to choose guardrails for your project. See [guardrail tools](../06-tooling-landscape/02-guardrail-tools.md) to compare products and libraries.
+- **Select and implement tools systematically.** Use the [guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md) to choose guardrails for your project. See [guardrail tools](../07-tooling-landscape/02-guardrail-tools.md) to compare products and libraries.

@@ -13,7 +13,7 @@
     - Required guardrails by risk tier
     - How to choose blocking, sync, and fail-closed modes
 - **Prerequisites:** [Guardrails architecture](../04-guardrails/01-guardrails-architecture.md), [Threat model & OWASP](../04-guardrails/07-threat-model-owasp.md)
-- **Related:** [Eval selection](./01-eval-selection-decision-tree.md), [Input guardrails](../04-guardrails/02-input-guardrails.md), [Tool & action guardrails](../04-guardrails/05-tool-and-action-guardrails.md), [Access control & RBAC](../04-guardrails/06-access-control-rbac.md), [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+- **Related:** [Eval selection](./01-eval-selection-decision-tree.md), [Input guardrails](../04-guardrails/02-input-guardrails.md), [Tool & action guardrails](../04-guardrails/05-tool-and-action-guardrails.md), [Access control & RBAC](../04-guardrails/06-access-control-rbac.md), [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 ---
 
@@ -318,7 +318,7 @@ Check these six criteria before adopting any vendor or open-source guardrail:
 - [ ] Verify support for custom policy categories and your required languages.
 - [ ] Check whether blocked requests return clear explanations and structured audit logs.
 
-See [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md) for a comparison of available tools.
+See [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md) for a comparison of available tools.
 
 ---
 
@@ -468,4 +468,4 @@ flowchart TD
 - Microsoft, [Lessons From Red Teaming 100 Generative AI Products (arXiv:2501.07238)](https://arxiv.org/abs/2501.07238)
 - **In this repo:**
     - [Guardrails section](../04-guardrails/README.md)
-    - [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+    - [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)

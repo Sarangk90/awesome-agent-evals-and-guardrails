@@ -564,7 +564,7 @@ Public prompt-injection benchmarks for tool-using agents let you compare defense
 
 Public benchmarks do not use your tools, data, or policies. Use them to choose and compare defenses, and use your own threat-model-driven suite as the release gate.
 
-Compare additional options in [guardrail tools](../06-tooling-landscape/02-guardrail-tools.md) and [eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md).
+Compare additional options in [guardrail tools](../07-tooling-landscape/02-guardrail-tools.md) and [eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md).
 
 ### Metrics
 
@@ -676,4 +676,4 @@ See the [guardrail selection decision tree](../05-decision-framework/02-guardrai
     - [Tool & action guardrails](./05-tool-and-action-guardrails.md)
     - [Access control & RBAC](./06-access-control-rbac.md)
     - [Guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md)
-    - [References](../07-references/README.md)
+    - [References](../08-references/README.md)

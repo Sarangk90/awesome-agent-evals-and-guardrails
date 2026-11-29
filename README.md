@@ -27,8 +27,9 @@ Searchable docs with navigation, dark mode and zoomable diagrams.
 | [03 Online evals & observability](./research/03-online-evals-and-observability/README.md) | Online evals and A/B tests, OpenTelemetry tracing, user feedback, SLOs, monitoring & drift |
 | [04 Guardrails](./research/04-guardrails/README.md) | Architecture, input / retrieval / output / tool guardrails, MCP safety, RBAC, threat model with OWASP LLM Top 10 (2026) and Agentic Top 10 (2026) |
 | [05 Decision framework](./research/05-decision-framework/README.md) | Which evals and guardrails to pick, metric cheatsheet, implementation playbook, maturity model |
-| [06 Tooling landscape](./research/06-tooling-landscape/README.md) | Eval, observability and guardrail tools compared |
-| [07 References](./research/07-references/README.md) | Papers, blogs, standards, benchmarks |
+| [06 Eval-driven development](./research/06-eval-driven-development/README.md) | Day-to-day sprint inner loop, capability vs. regression hygiene, 4-tier CI/CD gates, coding-agent Tests as Data controls, and worked Acme walkthrough |
+| [07 Tooling landscape](./research/07-tooling-landscape/README.md) | Eval, observability and guardrail tools compared |
+| [08 References](./research/08-references/README.md) | Papers, blogs, standards, benchmarks |
 
 ## Contributing
 

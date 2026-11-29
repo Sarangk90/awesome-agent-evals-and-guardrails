@@ -539,4 +539,4 @@ An LLM judge is a combination of prompt code, few-shot data, and model weights. 
     - [Instruction & citation adherence](./06-instruction-and-citation-adherence.md)
     - [Running offline experiments](./08-running-offline-experiments.md)
     - [SME golden datasets](../01-datasets/02-sme-golden-datasets.md) (inter-annotator agreement)
-    - [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md)
+    - [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md)

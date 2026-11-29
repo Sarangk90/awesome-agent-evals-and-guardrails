@@ -487,7 +487,7 @@ You can use this exact three-way pattern for PII checks, SQL safety checks, tool
 | Set up tracing, online evals, and drift alerts | [03 · Online Evals & Observability](../03-online-evals-and-observability/README.md) |
 | Add input, retrieval, tool, and output guardrails | [04 · Guardrails](../04-guardrails/README.md) |
 | Pick the right checks for your system today | [05 · Decision Framework](../05-decision-framework/README.md) |
-| Compare open-source and commercial tools | [06 · Tooling Landscape](../06-tooling-landscape/README.md) |
+| Compare open-source and commercial tools | [07 · Tooling Landscape](../07-tooling-landscape/README.md) |
 
 ---
 

@@ -50,4 +50,4 @@ flowchart LR
 - **Live traces and feedback that feed these datasets:** [03 · Online Evals & Observability](../03-online-evals-and-observability/README.md)
 - **Guardrails tested by these datasets:** [04 · Guardrails](../04-guardrails/README.md)
 - **Step-by-step rollout plan:** [Implementation Playbook](../05-decision-framework/04-implementation-playbook.md)
-- **Annotation and synthesis tools:** [06 · Tooling Landscape](../06-tooling-landscape/README.md)
+- **Annotation and synthesis tools:** [07 · Tooling Landscape](../07-tooling-landscape/README.md)

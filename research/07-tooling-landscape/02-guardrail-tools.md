@@ -634,4 +634,4 @@ Public benchmarks do not replace your own data. Use them to compare tools and to
 - [OWASP Top 10 for LLM Applications 2026](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/) and [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/); map tool presets with [Threat model & OWASP](../04-guardrails/07-threat-model-owasp.md)
 - Debenedetti et al., [AgentDojo](https://arxiv.org/abs/2406.13352): a benchmark for prompt-injection attacks and defenses in tool-using agents
 - [Public benchmarks as a baseline](#public-benchmarks-as-a-baseline): more guardrail and agent-security benchmarks
-- [References](../07-references/README.md): full curated reading list
+- [References](../08-references/README.md): full curated reading list

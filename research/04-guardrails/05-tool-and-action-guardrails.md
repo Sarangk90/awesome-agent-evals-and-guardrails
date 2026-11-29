@@ -14,7 +14,7 @@
     - Text-to-SQL execution guards and MCP security controls
     - Multi-agent, agent-to-agent (A2A), coding-agent, and computer-use controls
 - **Prerequisites:** [Guardrails architecture](./01-guardrails-architecture.md), [Agentic RAG failure modes](../00-foundations/03-agentic-rag-failure-modes.md)
-- **Related:** [Access control & RBAC](./06-access-control-rbac.md), [Threat model & OWASP](./07-threat-model-owasp.md), [Agent tool & trajectory evals](../02-offline-evals/04-agent-tool-and-trajectory-evals.md), [Text-to-SQL evals](../02-offline-evals/05-text-to-sql-evals.md), [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+- **Related:** [Access control & RBAC](./06-access-control-rbac.md), [Threat model & OWASP](./07-threat-model-owasp.md), [Agent tool & trajectory evals](../02-offline-evals/04-agent-tool-and-trajectory-evals.md), [Text-to-SQL evals](../02-offline-evals/05-text-to-sql-evals.md), [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 ---
 
@@ -877,4 +877,4 @@ See [Agent Archetypes](../00-foundations/05-agent-archetypes.md) for the eval si
     - [Threat model & OWASP](./07-threat-model-owasp.md)
     - [Access control & RBAC](./06-access-control-rbac.md)
     - [Guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md)
-    - [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+    - [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)

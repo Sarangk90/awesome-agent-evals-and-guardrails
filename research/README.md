@@ -17,7 +17,10 @@ flowchart LR
     DF -.-> OFF
     DF -.-> G
     DF -.-> ON
-    T["06 Tooling"] -.-> OFF
+    EDD["06 Eval-driven development<br/>daily sprint loop + CI gates"] -.-> D
+    EDD -.-> OFF
+    EDD -.-> ON
+    T["07 Tooling"] -.-> OFF
     T -.-> G
     T -.-> ON
 ```
@@ -29,6 +32,7 @@ flowchart LR
 | If you are… | Read this first | Read this second |
 |---|---|---|
 | **New to evals and guardrails** | [The Evals & Guardrails Map](./00-foundations/02-the-evals-and-guardrails-map.md) | [Why Evals and Guardrails](./00-foundations/01-why-evals-and-guardrails.md) → [Failure Modes](./00-foundations/03-agentic-rag-failure-modes.md) |
+| **Shipping a prompt, tool, or model change in a sprint** | [Eval-Driven Development: Sprint Loop](./06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md) | [CI/CD Gates, Coding Agents & Practice](./06-eval-driven-development/02-ci-gates-and-coding-agents.md) |
 | **Building your first RAG or agent prototype** | [Implementation Playbook](./05-decision-framework/04-implementation-playbook.md) | [Dataset Strategy](./01-datasets/01-dataset-strategy.md) → [End-to-End RAG Evals](./02-offline-evals/01-end-to-end-rag-evals.md) |
 | **Building a coding, browser, research, or workflow agent** | [Agent Archetypes](./00-foundations/05-agent-archetypes.md) | [Agent Eval Environments & Graders](./02-offline-evals/09-agent-eval-environments-and-graders.md) → [Tool & Action Guardrails](./04-guardrails/05-tool-and-action-guardrails.md) |
 | **Choosing which metrics to run** | [Eval Selection Decision Tree](./05-decision-framework/01-eval-selection-decision-tree.md) | [Metric Cheatsheet](./05-decision-framework/03-metric-cheatsheet.md) |
@@ -37,7 +41,7 @@ flowchart LR
 | **Debugging a drop in live quality** | [Monitoring, Alerting & Drift](./03-online-evals-and-observability/04-monitoring-alerting-and-drift.md) | [Production Data Flywheel](./01-datasets/04-production-data-flywheel.md) |
 | **Preparing for a security or RBAC review** | [Access Control & RBAC](./04-guardrails/06-access-control-rbac.md) | [Tool & Action Guardrails](./04-guardrails/05-tool-and-action-guardrails.md) |
 | **Benchmarking your team's maturity** | [Maturity Model](./05-decision-framework/05-maturity-model.md) | [Implementation Playbook](./05-decision-framework/04-implementation-playbook.md) |
-| **Comparing open-source and vendor tools** | [Eval & Observability Tools](./06-tooling-landscape/01-eval-and-observability-tools.md) | [Guardrail Tools](./06-tooling-landscape/02-guardrail-tools.md) |
+| **Comparing open-source and vendor tools** | [Eval & Observability Tools](./07-tooling-landscape/01-eval-and-observability-tools.md) | [Guardrail Tools](./07-tooling-landscape/02-guardrail-tools.md) |
 
 ---
 
@@ -120,13 +124,19 @@ Every eval and guardrail in this repository is defined by six choices:
 | [04 · Implementation Playbook](./05-decision-framework/04-implementation-playbook.md) | A 7-phase rollout plan from day zero to production, with RACI tables and launch checklists |
 | [05 · Maturity Model](./05-decision-framework/05-maturity-model.md) | Levels 0 to 4 with a self-assessment scorecard for your team |
 
-### [06 · Tooling Landscape](./06-tooling-landscape/README.md)
+### [06 · Eval-Driven Development](./06-eval-driven-development/README.md)
 | Guide | What you will learn |
 |---|---|
-| [01 · Eval & Observability Tools](./06-tooling-landscape/01-eval-and-observability-tools.md) | One system of record plus swappable metric libraries: RAGAS, DeepEval, TruLens, promptfoo, Arize Phoenix, Langfuse, LangSmith, Braintrust, and more compared |
-| [02 · Guardrail Tools](./06-tooling-landscape/02-guardrail-tools.md) | Policy engines (OPA, Cedar, OpenFGA), injection classifiers, guard models (Llama Guard, Qwen3Guard), NeMo Guardrails, Presidio, and cloud guardrails compared |
+| [01 · Sprint Loop & Suite Hygiene](./06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md) | Strict vs. loose EDD, criteria drift, TDD vs. EDD, zero-commit drift, the 6-step sprint inner loop, capability vs. regression graduation, saturation, and the absolute pass-rate gate trap |
+| [02 · CI/CD Gates, Coding Agents & Practice](./06-eval-driven-development/02-ci-gates-and-coding-agents.md) | Four-tier CI/CD gates, suite flakiness math, the 2×2 CI-vs-production diagnostic, Tests as Data for coding agents, EDD failure modes, when not to write an eval, worked Acme walkthrough, roles, and archetype deltas |
 
-### [07 · References](./07-references/README.md)
+### [07 · Tooling Landscape](./07-tooling-landscape/README.md)
+| Guide | What you will learn |
+|---|---|
+| [01 · Eval & Observability Tools](./07-tooling-landscape/01-eval-and-observability-tools.md) | One system of record plus swappable metric libraries: RAGAS, DeepEval, TruLens, promptfoo, Arize Phoenix, Langfuse, LangSmith, Braintrust, and more compared |
+| [02 · Guardrail Tools](./07-tooling-landscape/02-guardrail-tools.md) | Policy engines (OPA, Cedar, OpenFGA), injection classifiers, guard models (Llama Guard, Qwen3Guard), NeMo Guardrails, Presidio, and cloud guardrails compared |
+
+### [08 · References](./08-references/README.md)
 Curated papers, practitioner essays, security standards, benchmarks, and courses.
 
 ---

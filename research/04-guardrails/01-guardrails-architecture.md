@@ -317,7 +317,7 @@ def guarded_stream(tokens: Iterable[str], holdback_chars: int = 64) -> Iterator[
     yield SECRET.sub("[REDACTED]", buf)
 ```
 
-The character class includes `_` and `-` because current OpenAI keys look like `sk-proj-…`; a class without them stops the match at the first hyphen and leaks the rest of the key. Set the hold-back window at least as long as the longest pattern you must catch. Hold any match touching the end of the buffer until it finishes growing so secrets cannot leak a few characters at a time. Frameworks like NeMo Guardrails provide built-in streaming output rails. See [guardrail tools](../06-tooling-landscape/02-guardrail-tools.md).
+The character class includes `_` and `-` because current OpenAI keys look like `sk-proj-…`; a class without them stops the match at the first hyphen and leaks the rest of the key. Set the hold-back window at least as long as the longest pattern you must catch. Hold any match touching the end of the buffer until it finishes growing so secrets cannot leak a few characters at a time. Frameworks like NeMo Guardrails provide built-in streaming output rails. See [guardrail tools](../07-tooling-landscape/02-guardrail-tools.md).
 
 ### 5.5 Fail-open vs fail-closed
 
@@ -436,7 +436,7 @@ overrides:
 - **Run regression tests on policy changes.** Trigger your should-block and should-allow eval suites in CI whenever `policy.yaml` changes ([running offline experiments](../02-offline-evals/08-running-offline-experiments.md)).
 - **Review per-role overrides explicitly.** Unreviewed overrides silently weaken your security posture.
 - **Treat guardrail models as supply chain.** A guardrail model is a dependency that sits in the security path ([OWASP LLM04:2026 Supply Chain](https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/)). Pin the exact model revision (for Hugging Face, a commit hash, not `main`), load `safetensors` weights instead of pickle files ([Hugging Face pickle security](https://huggingface.co/docs/hub/security-pickle)), mirror the weights internally, and re-run the full should-block and should-allow suites before you accept any upgrade.
-- **Compare framework support.** Tools like NeMo Guardrails, Guardrails AI, LLM Guard (now archived), AWS Bedrock Guardrails, and the OpenAI Agents SDK implement parts of this pattern. Compare them in [guardrail tools](../06-tooling-landscape/02-guardrail-tools.md).
+- **Compare framework support.** Tools like NeMo Guardrails, Guardrails AI, LLM Guard (now archived), AWS Bedrock Guardrails, and the OpenAI Agents SDK implement parts of this pattern. Compare them in [guardrail tools](../07-tooling-landscape/02-guardrail-tools.md).
 
 ---
 
@@ -626,5 +626,5 @@ Write a one-page specification before building any guardrail. Answering these qu
 - Debenedetti et al., [Defeating Prompt Injections by Design (CaMeL)](https://arxiv.org/abs/2503.18813)
 - **In this repo:**
     - [Guardrail selection decision tree](../05-decision-framework/02-guardrail-selection-decision-tree.md)
-    - [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+    - [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
     - [Threat model / OWASP](./07-threat-model-owasp.md)

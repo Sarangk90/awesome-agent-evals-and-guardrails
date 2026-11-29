@@ -15,7 +15,7 @@
     - Session grouping, version tagging, PII redaction, and tool selection
     - Linking delayed signals with span links, and controlling telemetry cardinality
 - **Prerequisites:** [Agentic RAG failure modes](../00-foundations/03-agentic-rag-failure-modes.md), [Online evals](./01-online-evals.md)
-- **Related:** [User feedback](./03-user-feedback-and-implicit-signals.md), [Monitoring & drift](./04-monitoring-alerting-and-drift.md), [Guardrails architecture](../04-guardrails/01-guardrails-architecture.md), [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md)
+- **Related:** [User feedback](./03-user-feedback-and-implicit-signals.md), [Monitoring & drift](./04-monitoring-alerting-and-drift.md), [Guardrails architecture](../04-guardrails/01-guardrails-architecture.md), [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md)
 
 ---
 
@@ -557,7 +557,7 @@ Agent traces grow fast. A loop of 10 tool calls with retries can emit 50+ spans 
 
 ## 7. Tool landscape (observability-focused)
 
-The platforms below provide LLM tracing and online evaluation capabilities. Check current vendor documentation for OTel ingestion, self-hosting, and pricing details, and see [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md) for a full comparison.
+The platforms below provide LLM tracing and online evaluation capabilities. Check current vendor documentation for OTel ingestion, self-hosting, and pricing details, and see [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md) for a full comparison.
 
 | Tool | Type | Notes (high level) |
 |---|---|---|

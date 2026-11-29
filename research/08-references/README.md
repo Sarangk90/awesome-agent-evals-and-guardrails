@@ -1,4 +1,4 @@
-# 07 · References
+# 08 · References
 
 > **TL;DR**
 >
@@ -15,7 +15,7 @@
     - Which standards and regulations map to which risks
     - Which benchmarks fit agentic RAG
 - **Prerequisites:** None (use this list alongside any section)
-- **Related:** [Tooling landscape](../06-tooling-landscape/README.md), [Glossary](../00-foundations/04-glossary.md), [Metric cheatsheet](../05-decision-framework/03-metric-cheatsheet.md)
+- **Related:** [Tooling landscape](../07-tooling-landscape/README.md), [Glossary](../00-foundations/04-glossary.md), [Metric cheatsheet](../05-decision-framework/03-metric-cheatsheet.md)
 
 ---
 
@@ -24,7 +24,7 @@
 - Read the **one-line annotation** on each entry to see how it applies to an agentic RAG app with docs RAG, text-to-SQL, tools, and RBAC.
 - Follow the arXiv abstract links and use the listed arXiv IDs when you cite papers. The year is the year of the first arXiv version (v1).
 - Expect occasional title changes on practitioner blog posts. We verified all arXiv IDs (title, first author, v1 year) against the arXiv API and checked all URLs on October 16, 2026.
-- Check [Eval & observability tools](../06-tooling-landscape/01-eval-and-observability-tools.md) and [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md) for direct links to tool documentation.
+- Check [Eval & observability tools](../07-tooling-landscape/01-eval-and-observability-tools.md) and [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md) for direct links to tool documentation.
 - Check the license before you deploy an open judge or guard model. For example, Patronus Lynx and GLIDER use CC-BY-NC-4.0 (non-commercial).
 
 ## If you only read ten things
@@ -238,6 +238,7 @@
 | Sinha et al. (2025), [The Illusion of Diminishing Returns: Measuring Long Horizon Execution in LLMs](https://arxiv.org/abs/2509.09677) | 2509.09677 | Small per-step gains compound over long tasks. Models make more mistakes once their own errors are in context. See [long-horizon evals](../02-offline-evals/11-long-horizon-and-research-agent-evals.md#4-long-running-agents). |
 | Laban et al. (2025), [LLMs Get Lost In Multi-Turn Conversation](https://arxiv.org/abs/2505.06120) | 2505.06120 | An average 39% drop from single-turn to multi-turn, mostly from higher unreliability. See [long-horizon evals](../02-offline-evals/11-long-horizon-and-research-agent-evals.md#4-long-running-agents). |
 | Wang et al. (2026), [Lost in Context Compaction: When LLM Systems Drop Side Constraints](https://arxiv.org/abs/2608.11242) | 2608.11242 | CONPACT suite. Compactors kept only 17% of injected constraints on average. See [long-horizon evals](../02-offline-evals/11-long-horizon-and-research-agent-evals.md#4-long-running-agents). |
+| Xia et al. (2024), [Evaluation-Driven Development and Operations of LLM Agents: A Process Model and Reference Architecture (EDDOps)](https://arxiv.org/abs/2411.13768) | 2411.13768 | Proposes a process model and reference architecture uniting offline development-time and online runtime evaluation in a closed loop (v3 Nov 2025). See [06 · Eval-Driven Development](../06-eval-driven-development/README.md). |
 
 ## 9. Evaluation statistics and experiment design
 
@@ -365,6 +366,14 @@ Public benchmarks help you **shortlist models and embeddings**. They never repla
 | Anthropic | [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents) | Shows why compaction alone is not enough for long coding runs, and how progress files help. |
 | Anthropic | [Quantifying infrastructure noise in agentic coding evals](https://www.anthropic.com/engineering/infrastructure-noise) | Resource settings alone moved Terminal-Bench 2.0 scores by 6 points. Distrust gaps under 3 points on unmatched setups. |
 | Chroma | [Context Rot](https://www.trychroma.com/research/context-rot) | Across 18 models, performance becomes less reliable as input grows, and even one distractor hurts. |
+| Malte Ubl, Alice Alexandra Moore, Ido Pesok (Vercel, 2024) | [Eval-driven development: Build better AI faster](https://vercel.com/blog/eval-driven-development-build-better-ai-faster) | Frames evals as probabilistic end-to-end tests across code, human, and LLM graders with a continuous data flywheel. |
+| George Fahmy, Yury Selivanov (Vercel, 2026) | [Agents are users, so your software needs evals](https://vercel.com/blog/agent-evals) | Introduces an agentic testing pyramid, `pass@k` vs. `pass^k`, and isolating seed data and verifiers against reward hacking. |
+| Bharani Subramaniam, Martin Fowler (2025) | [Emerging Patterns in Building GenAI Products](https://martinfowler.com/articles/gen-ai-patterns/) | Documents the Evals pattern: threshold-based build-pipeline and live checks analogous to performance testing. |
+| Birgitta Böckeler (Thoughtworks, 2026) | [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html) | Separates feedforward guides from feedback sensors (computational vs. inferential) and highlights evaluating harness quality. |
+| Matteo Vaccari (Thoughtworks, 2026) | [Tests as data: ensuring AI-generated code does what we want](https://martinfowler.com/articles/tests-as-data.html) | Explains why expressing test contracts as protected data prevents coding agents from weakening checks. |
+| Thoughtworks Technology Radar (Nov 2026) | [Tests as data over tests as code](https://www.thoughtworks.com/radar/techniques/tests-as-data-over-tests-as-code) · [Harness quality evaluation](https://www.thoughtworks.com/radar/techniques/harness-quality-evaluation) | Summarizes declarative JSON/YAML test contracts and scheduled evaluation of non-deterministic agent harnesses. |
+| Ryan Lopopolo (OpenAI, 2026) | [Harness engineering: leveraging Codex in an agent-first world](https://openai.com/index/harness-engineering/) | Reports lessons from an agent-first repository (~1,500 PRs) emphasizing environments, feedback loops, and control systems. |
+| Dominik Kundel, Gabriel Chua (OpenAI, 2026) | [Testing Agent Skills Systematically with Evals](https://developers.openai.com/blog/eval-skills/) | Defines outcome, process, style, and efficiency checks for evaluating agent skills systematically. |
 
 ## 13. Vendor guides worth reading (tool-agnostic content)
 
@@ -449,8 +458,9 @@ Public benchmarks help you **shortlist models and embeddings**. They never repla
 | [Guardrails](../04-guardrails/README.md) | Greshake, Spotlighting, StruQ, SecAlign, PoisonedRAG, LlamaFirewall, Attacker Moves Second, Design Patterns, CaMeL, lethal trifecta, OWASP |
 | [Tool & action guardrails](../04-guardrails/05-tool-and-action-guardrails.md) | Agents Rule of Two, ASB, MCP spec and security best practices, OWASP MCP cheat sheet, RFC 8707, A2A spec |
 | [Threat model](../04-guardrails/07-threat-model-owasp.md) | OWASP LLM Top 10 2026 + Agentic Top 10, MITRE ATLAS, NIST AI 600-1, EU AI Act |
-| [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md) | WildGuard, Qwen3Guard, NemoGuard, HarmBench, JailbreakBench, AgentHarm |
+| [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md) | WildGuard, Qwen3Guard, NemoGuard, HarmBench, JailbreakBench, AgentHarm |
 | [Maturity model](../05-decision-framework/05-maturity-model.md) | NIST AI RMF, ISO/IEC 42001, Google SAIF |
+| [Eval-driven development](../06-eval-driven-development/README.md) | Anthropic agent evals, Husain & Shankar FAQ, Who Validates the Validators, EDDOps (`arXiv:2411.13768`), Vercel EDD & agent evals, Vaccari Tests as Data, Böckeler Harness Engineering, OpenAI Harness Engineering & Eval Skills, METR reward hacking |
 
 ---
 
@@ -466,7 +476,7 @@ Public benchmarks help you **shortlist models and embeddings**. They never repla
 
 ## Further reading
 
-- [Tooling landscape](../06-tooling-landscape/README.md): tools that implement the ideas in these papers
+- [Tooling landscape](../07-tooling-landscape/README.md): tools that implement the ideas in these papers
 - [Glossary](../00-foundations/04-glossary.md): plain-language definitions of terms from the literature
 - [Metric cheatsheet](../05-decision-framework/03-metric-cheatsheet.md): metrics from these papers summarized in one table
 - [Implementation playbook](../05-decision-framework/04-implementation-playbook.md): step-by-step rollout plan for putting this research into production

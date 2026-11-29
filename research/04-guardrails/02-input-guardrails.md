@@ -759,4 +759,4 @@ Re-validate the resolved IP at fetch time and on every HTTP redirect so attacker
     - [Guardrails architecture](./01-guardrails-architecture.md)
     - [Retrieval & context guardrails](./03-retrieval-and-context-guardrails.md)
     - [Tool & action guardrails](./05-tool-and-action-guardrails.md)
-    - [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+    - [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)

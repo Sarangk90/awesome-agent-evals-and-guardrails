@@ -668,4 +668,4 @@ Follow this checklist when promoting traces to datasets:
 - Chapelle, Joachims, Radlinski, Yue, [Large-scale validation and analysis of interleaved search evaluation](https://www.cs.cornell.edu/people/tj/publications/chapelle_etal_12a.pdf)
 - Netflix Tech Blog, [Innovating Faster on Personalization Algorithms at Netflix Using Interleaving](https://netflixtechblog.com/interleaving-in-online-experiments-at-netflix-a04ee392ec55)
 - Applied LLMs, [What We've Learned From A Year of Building with LLMs](https://applied-llms.org/)
-- Within this repo: [Production data flywheel](../01-datasets/04-production-data-flywheel.md), [LLM-as-a-judge](../02-offline-evals/07-llm-as-a-judge.md), [Tooling landscape](../06-tooling-landscape/01-eval-and-observability-tools.md)
+- Within this repo: [Production data flywheel](../01-datasets/04-production-data-flywheel.md), [LLM-as-a-judge](../02-offline-evals/07-llm-as-a-judge.md), [Tooling landscape](../07-tooling-landscape/01-eval-and-observability-tools.md)

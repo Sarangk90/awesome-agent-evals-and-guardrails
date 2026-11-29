@@ -591,4 +591,4 @@ Evaluate output guardrails with the same metrics as other rails ([architecture Â
     - [End-to-end RAG evals](../02-offline-evals/01-end-to-end-rag-evals.md)
     - [Instruction & citation adherence](../02-offline-evals/06-instruction-and-citation-adherence.md)
     - [LLM-as-a-judge](../02-offline-evals/07-llm-as-a-judge.md)
-    - [Guardrail tools](../06-tooling-landscape/02-guardrail-tools.md)
+    - [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
