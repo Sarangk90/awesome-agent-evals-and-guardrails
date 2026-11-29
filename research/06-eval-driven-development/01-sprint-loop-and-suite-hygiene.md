@@ -68,10 +68,10 @@ You do not have to choose between strict EDD and error analysis. Split your chec
 
 | Check category | When to write it | Acme Internal Assistant example |
 |---|---|---|
-| **Deterministic outcome & contract** | **Before building** (strict EDD) | SQL is read-only `SELECT`. Citations match retrieved doc IDs. Output parses against JSON schema. |
+| **Deterministic outcome & contract** | **Before building** (strict EDD) | Read-only SQL, valid citation IDs, and valid JSON schema. |
 | **Security & RBAC policy** | **Before building** (strict EDD) | Role `employee` never sees `hr_partner` chunks or salary tables. |
-| **Balanced positive/negative task list** | **Before building** (strict EDD) | 15 answerable parental-leave questions plus 15 out-of-scope or restricted questions that must abstain. |
-| **Semantic quality rubric (LLM judge)** | **After reading 20–50 real traces** (error analysis) | Judge whether the tone stays neutral and whether multi-region policy exceptions are explained clearly. |
+| **Balanced positive/negative tasks** | **Before building** (strict EDD) | 15 answerable parental-leave questions plus 15 restricted questions that must abstain. |
+| **Semantic quality rubric (LLM judge)** | **After reading 20–50 real traces** | Judge neutral tone and clear multi-region policy explanations. |
 
 This split keeps the rigor of upfront specifications without freezing premature, inaccurate LLM rubrics.
 
@@ -83,11 +83,11 @@ Engineers trained in Test-Driven Development (TDD) bring great instincts to AI s
 
 | Dimension | Traditional TDD | Eval-Driven Development (EDD) | Operational impact in a sprint |
 |---|---|---|---|
-| **Pass signal** | Deterministic binary pass or fail. | Stochastic pass rate (`pass@k`, `pass^k`) with a **noise floor**. | Run `k` trials and use paired statistical tests instead of trusting one green run. |
-| **Speed and cost** | Milliseconds and near-zero marginal cost. | Seconds to minutes, with real LLM API and sandbox spend. | Split checks into fast local code gates and tiered CI runs ([Guide 02](./02-ci-gates-and-coding-agents.md#1-tiered-cicd-gates)). |
-| **Test oracle trust** | Code assertions are exact and trusted by default. | LLM judges are noisy and biased until calibrated against human labels. | Never gate merges on an unvalidated judge ([LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)). |
-| **Spec stability** | Static requirements. Red-to-green stays green forever. | Living dataset. User queries, criteria, and suites evolve continuously. | Schedule weekly trace review and quarterly suite curation. |
-| **Cause of breakage** | Almost always a code or dependency commit. | **Zero-commit drift** breaks behavior with zero repo commits. | Run scheduled unchanged-code evals to catch external shifts. |
+| **Pass signal** | Deterministic binary pass or fail. | Stochastic pass rate (`pass@k`, `pass^k`) with a noise floor. | Run `k` trials and use paired tests. |
+| **Speed and cost** | Milliseconds and near-zero marginal cost. | Seconds to minutes, with API and sandbox spend. | Split checks into fast local gates and tiered CI ([Guide 02](./02-ci-gates-and-coding-agents.md#1-tiered-cicd-gates)). |
+| **Test oracle trust** | Exact code assertions, trusted by default. | Noisy LLM judges until calibrated on human labels. | Never gate merges on unvalidated judges ([02-07](../02-offline-evals/07-llm-as-a-judge.md)). |
+| **Spec stability** | Static spec. Red-to-green stays green. | Living dataset. Queries and criteria evolve continuously. | Schedule weekly trace review and quarterly curation. |
+| **Cause of breakage** | Almost always a code or dependency commit. | **Zero-commit drift** breaks behavior with zero commits. | Run scheduled unchanged-code evals to catch external shifts. |
 
 ### The zero-commit drift axis
 
@@ -115,11 +115,11 @@ Make every task **unambiguous**: two domain experts reading the task must agree 
 
 Always balance **both sides of the behavior**. One-sided suites trigger one-sided optimization.
 
-| Positive side (behavior MUST happen) | Negative side (behavior MUST NOT happen) | Failure prevented |
+| Positive side (MUST happen) | Negative side (MUST NOT happen) | Failure prevented |
 |---|---|---|
-| Must answer eligible US parental-leave questions with policy citations. | Must abstain when asked about unpublished 2027 benefits or another employee's leave dates. | Hallucination and RBAC leakage. |
-| Must call `search_docs` when policy text is not in context. | Must not call `search_docs` for trivial formatting requests or chit-chat. | Tool over-triggering and latency bloat. |
-| Must call `create_ticket` when the user confirms an IT outage. | Must not call `create_ticket` when the user only asks a question about past tickets. | Unwanted side effects. |
+| Answer eligible US parental-leave questions with citations. | Abstain on unpublished 2027 benefits or peer leave dates. | Hallucination and RBAC leaks. |
+| Call `search_docs` when policy text is missing. | Skip `search_docs` for formatting or chit-chat. | Tool over-triggering and latency bloat. |
+| Call `create_ticket` after user confirms an outage. | Skip `create_ticket` for read-only ticket lookups. | Unwanted side effects. |
 
 For dataset row schemas and slice coverage design, see [Dataset Strategy](../01-datasets/01-dataset-strategy.md).
 
@@ -143,7 +143,9 @@ Before editing a single line of prompt or code, run the **unchanged base branch*
 
 1. **Run `k = 3` to `5` trials** on the unchanged baseline (an A/A run) to measure run-to-run variance. That spread is your **noise floor**.
 2. **Verify that new capability tasks actually fail** on the baseline. If a new task already passes 100%, it adds no hill-climbing signal.
-3. **Inspect any task that scores 0% across all trials** or flips randomly across A/A runs. Fix ambiguous task wording or broken fixtures before tuning the agent ([Agent Eval Environments §9](../02-offline-evals/09-agent-eval-environments-and-graders.md)).
+3. **Inspect any task that scores 0% across all trials** or flips randomly in A/A runs. Fix ambiguous wording or broken fixtures first ([Agent Eval Environments §8](../02-offline-evals/09-agent-eval-environments-and-graders.md#8-validate-every-task-before-you-trust-it)).
+
+For example, suppose five A/A runs of 100 tasks score 91%, 93%, 92%, 94%, and 92%. Your empirical noise floor is roughly ±2 points. Ignore single-run changes inside that band.
 
 ### Step 4: Make one isolated change and run a paired comparison
 
@@ -194,7 +196,7 @@ Mixing brand-new stretch tasks with release-blocking tests breaks every CI pipel
 
 Treat eval suites as living software assets with three lifecycle transitions (pair with the check register in [Eval Selection §9.5](../05-decision-framework/01-eval-selection-decision-tree.md#95-which-checks-deserve-ongoing-effort)):
 
-1. **Graduation (capability → regression):** Do not promote a task after one lucky pass. Graduate it only after `k` consecutive zero-flake passes (for example, `k = 5`) and a human transcript check.
+1. **Graduation (capability → regression):** Do not promote a task after one lucky pass. Graduate it after `k` consecutive zero-flake passes (`k = 3` for costly multi-turn tasks, `k = 5` for Risk Tier 3) plus transcript review.
 2. **Eval saturation:** When a capability suite reaches **~98%+ pass rate**, it stops separating strong changes from weak ones. Anthropic saw one-shot coding evals saturate and hide major multi-step gains ([Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)). Graduate the solved tasks and author harder ones.
 3. **Periodic curation and retirement:** Every quarter, audit your regression suite using the check register in [Eval Selection §9.5](../05-decision-framework/01-eval-selection-decision-tree.md#95-which-checks-deserve-ongoing-effort). Quarantine flaky items, retire obsolete product features, and compress redundant checks so CI stays fast and cheap.
 
@@ -209,7 +211,7 @@ Look at the exact math on **Acme Internal Assistant**:
 - Your existing regression suite has **100 tasks** and passes **92** of them (**92.0%**). Your 90% gate is green.
 - On Tuesday, an engineer adds **15 hard new capability tasks** to the same suite. Without changing a line of agent code, **5** of the new tasks pass.
 - Combined pass rate drops from **92 / 100 (92.0%)** to **97 / 115 (84.3%)**.
-- CI blocks the pull request even though the agent got **zero** regressions. Engineers now feel punished for adding tough tests.
+- CI blocks the pull request even though nothing in the agent regressed. Engineers now feel punished for adding tough tests.
 
 > **Reconciliation with absolute floors:** Absolute floor gates work **only** on a **version-frozen regression suite** or fixed critical slice (see [Running Offline Experiments §10.2](../02-offline-evals/08-running-offline-experiments.md#102-designing-gates) and [Implementation Playbook §4.1](../05-decision-framework/04-implementation-playbook.md#41-ci-gates)). Never apply a global absolute threshold to an evolving combined suite.
 

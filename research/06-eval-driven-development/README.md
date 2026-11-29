@@ -36,8 +36,8 @@ The earlier sections explain **what to build** (datasets, metrics, monitors, gua
 
 | Guide | What it covers | Read when… |
 |---|---|---|
-| [01 · Sprint Loop & Suite Hygiene](./01-sprint-loop-and-suite-hygiene.md) | Strict vs. loose EDD, criteria drift, TDD vs. EDD, zero-commit drift, the 6-step sprint inner loop, capability vs. regression graduation, saturation, and the absolute pass-rate gate trap | You want the day-to-day workflow for building and curating evals in a sprint |
-| [02 · CI/CD Gates, Coding Agents & Practice](./02-ci-gates-and-coding-agents.md) | Four-tier CI/CD gate matrix, noise-floor math, CI-vs-production diagnostics, Tests as Data for coding agents, EDD failure modes, when not to write an eval, worked Acme walkthrough, roles, and archetype deltas | You are wiring PR/nightly gates, supervising coding agents, or operationalizing EDD across a team |
+| [01 · Sprint Loop & Suite Hygiene](./01-sprint-loop-and-suite-hygiene.md) | Strict vs. loose EDD, TDD vs. EDD, zero-commit drift, 6-step sprint loop, graduation, and gate traps | You want a repeatable daily workflow for building and curating evals |
+| [02 · CI/CD Gates, Coding Agents & Practice](./02-ci-gates-and-coding-agents.md) | 4-tier CI gates, flakiness math, CI-vs-Prod 2×2, Tests as Data, failure modes, and Acme walkthrough | You are wiring PR gates, supervising coding agents, or setting team roles |
 
 ---
 

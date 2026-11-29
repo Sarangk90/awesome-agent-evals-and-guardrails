@@ -50,10 +50,10 @@ Split your pipeline into four **CI Gate Tiers**. These cadence tiers are **disti
 
 | CI Gate Tier | Trigger & cost | What runs | Gate decision rule | Maps to `02-08` |
 |---|---|---|---|---|
-| **CI Gate Tier 1** | Every PR · seconds · ~$0 | Deterministic code checks (schema, citation IDs, RBAC policy, read-only SQL, tool contracts) plus a tiny fast smoke suite. | Hard block on any contract or critical policy failure. | Stage 0 (plus critical smoke) |
-| **CI Gate Tier 2** | Prompt, tool, or retrieval PRs / merge queue · minutes | Paired comparison on the **frozen regression suite**, calibrated judges with a **pinned grader model version**, and per-slice checks. | Block on critical slice drops or statistically valid paired regressions vs. base branch. | Stage 1 (upgraded to paired gate) |
-| **CI Gate Tier 3** | Nightly / pre-release · 30–120 min | Full multi-trial suite (`k = 3..5` for `pass^k`), capability suite tracking, and **locked held-out split** audit. | Block release on regression or held-out drops. Report capability suite without blocking. | Stage 2 |
-| **CI Gate Tier 4** | Scheduled (weekly) or model-upgrade PR | **Unchanged-code runs** against the frozen regression suite and current corpus/index. | Alert and block model upgrades when provider drift, deprecations, or policy-doc churn break baseline scores. | Offline complement to Stage 3 |
+| **CI Gate Tier 1** | Every PR · seconds · ~$0 | Code checks (schema, citations, RBAC, read-only SQL, tools) plus tiny smoke suite. | Hard block on any contract or critical policy failure. | Stage 0 (+ smoke) |
+| **CI Gate Tier 2** | AI-touching PRs / merge queue · minutes | Paired frozen regression suite, pinned calibrated judges, and per-slice checks. | Block on critical slice drops or paired regressions vs. base. | Stage 1 (paired) |
+| **CI Gate Tier 3** | Nightly / pre-release · 30–120 min | Multi-trial suite (`k = 3..5`), capability suite, and **locked held-out split**. | Block release on regression or held-out drops. Track capability only. | Stage 2 |
+| **CI Gate Tier 4** | Weekly schedule or model-upgrade PR | **Unchanged-code runs** against frozen regression suite and live index. | Alert and block upgrades on provider, deprecation, or corpus drift. | Offline drift gate |
 
 Pin the grader model snapshot (for example, an exact dated model ID, never a floating alias) in CI Gate Tiers 2–4. Otherwise a judge upgrade looks like an agent regression.
 
@@ -147,10 +147,10 @@ Offline CI and online production monitors answer different questions ([Productio
 
 | | **Production green** | **Production red** |
 |---|---|---|
-| **CI green** | **Healthy baseline.** Keep sampling live traces weekly so you catch slow query drift early. | **Eval suite drifted from real traffic.** Your datasets missed new user intents, corpus updates, or edge cases. Harvest failing live traces into new balanced tasks. |
-| **CI red** | **Flaky, stale, or over-strict eval.** A fixture broke, a grader has a bug, or a retired policy sits in your suite. Read failing transcripts and fix or quarantine the check. | **Real breakage (code, corpus, or provider).** Roll back the release or pin the previous model version, then trace the root cause before re-deploying. |
+| **CI green** | **Healthy baseline.** Keep sampling live traces weekly to spot slow drift early. | **Eval suite drifted from real traffic.** Harvest failing live traces into new balanced tasks. |
+| **CI red** | **Flaky, stale, or broken eval.** Read failing transcripts, then fix or quarantine the check. | **Real breakage (code, corpus, or provider).** Roll back or pin the prior model, then debug. |
 
-The top-right quadrant (**CI green + Production red**) is the most dangerous state in EDD. It creates false confidence until users stop trusting the assistant.
+The top-right quadrant (**CI green + Production red**) is the most dangerous state in EDD. Your offline dataset missed new user intents, corpus updates, or edge cases, creating false confidence until users lose trust.
 
 ---
 
@@ -164,13 +164,13 @@ Apply three anti-overfitting controls whenever coding agents participate in your
 
 ### 3.1 Enforce a three-way split with a locked held-out set
 
-Extend the dataset splits in [Dataset Strategy §5](../01-datasets/01-dataset-strategy.md) with strict access boundaries:
+Extend the dataset splits in [Dataset Strategy §5.5](../01-datasets/01-dataset-strategy.md#55-splits) with strict access boundaries:
 
 | Split | Who can read it | Purpose | Refresh cadence |
 |---|---|---|---|
-| **Dev split** | Engineers and coding agents | Active sprint debugging and prompt iteration. | Updated every sprint from new tickets and traces. |
-| **Regression split** | Engineers (read-only in CI), never edited by coding agents in feature PRs | Release-blocking paired comparison on CI Gate Tier 2. | Updated only via explicit human-reviewed graduation PRs. |
-| **Locked held-out split** | **Neither engineers nor coding agents during tuning** | Unbiased overfitting check on CI Gate Tier 3 (nightly/pre-release). | Rotated quarterly from fresh production traffic. |
+| **Dev split** | Engineers and coding agents | Active sprint debugging and prompt tuning. | Update every sprint from tickets and traces. |
+| **Regression split** | Engineers (read-only in CI). Coding agents cannot edit. | Blocking paired comparison on CI Gate Tier 2. | Update only via human-reviewed graduation PRs. |
+| **Locked held-out split** | **Neither engineers nor coding agents during tuning** | Unbiased overfitting check on CI Gate Tier 3. | Rotate quarterly from fresh live traffic. |
 
 If your dev score jumps +12% while the locked held-out score stays flat, your prompt or coding agent overfitted to specific examples.
 
@@ -182,9 +182,20 @@ Follow the **Tests as Data** pattern ([Vaccari, martinfowler.com](https://martin
 2. **Protect eval paths via repository ownership.** Put eval files behind `CODEOWNERS` and CI path guards that block unapproved assertion edits.
 3. **Run graders outside the agent workspace.** Block coding agents from reading held-out fixtures or patching verifiers ([Agent Eval Environments §7](../02-offline-evals/09-agent-eval-environments-and-graders.md#7-grader-hacking-and-how-to-stop-it)).
 
+```text
+repo/
+├── agent/                  # Agent-editable: prompts, retriever, tool schemas
+├── evals/
+│   ├── datasets/dev.jsonl  # Readable during sprint iteration
+│   ├── datasets/reg.jsonl  # CODEOWNERS-protected: human graduation PRs only
+│   ├── rubrics/            # CODEOWNERS-protected: versioned judge rubrics
+│   └── graders/            # CODEOWNERS-protected: read-only in sandbox runs
+└── (CI-only secret store)  # Locked held-out split: absent from dev checkouts
+```
+
 ### 3.3 Grade outcomes, not rigid trajectories
 
-Do not assert that an agent must call an exact fixed sequence of tool calls unless a compliance rule requires that exact order. Agents routinely discover valid paths you did not anticipate ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)).
+Avoid asserting an exact sequence of tool calls unless a compliance rule requires it. Agents routinely discover valid paths you did not anticipate ([Anthropic](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)).
 
 Grade the **final environment state and answer contract**, such as database state, citations, and RBAC boundaries. Reserve trajectory checks for hard safety rules or budget caps ([Tool & Trajectory Evals §4](../02-offline-evals/04-agent-tool-and-trajectory-evals.md#4-outcome-evaluation-final-state-and-task-completion), [Agent Eval Environments §6](../02-offline-evals/09-agent-eval-environments-and-graders.md#6-choose-graders-by-archetype)).
 
@@ -199,7 +210,7 @@ Grade the **final environment state and answer contract**, such as database stat
 | **Eval hacking / blocklist hacks** | Dev score jumps to 99% while users still hit the same bug. | Prompts hard-code dataset phrasings, or coding agents weaken assertions. | Enforce locked held-out checks and Tests as Data path guards. |
 | **Static dataset rot** | CI stays green for months while support tickets climb. | Suite never absorbs new production traces or policy changes. | Run weekly trace triage and the 2×2 CI-vs-Prod check. |
 | **Rubric or grader drift** | Scores shift after zero code changes. | Floating judge model alias or silently edited rubric prompt. | Pin grader model versions and version rubrics in git. |
-| **Uncalibrated judges gating PRs** | Engineers ignore CI or re-run until green. | LLM judge was deployed without human TPR/TNR/κ validation. | Keep unvalidated judges informational until calibrated ([02-07](../02-offline-evals/07-llm-as-a-judge.md)). |
+| **Uncalibrated judges gating PRs** | Engineers ignore CI or re-run until green. | Team shipped an LLM judge without human TPR/TNR/κ validation. | Keep unvalidated judges informational until calibrated ([02-07](../02-offline-evals/07-llm-as-a-judge.md)). |
 | **One-sided optimization** | Recall climbs while false refusals or unnecessary tool calls spike. | Suite contains only positive cases, no negative contrast cases. | Require balanced two-sided tasks in Step 1 of every sprint. |
 | **CI cost and latency blowup** | PRs queue for 45 minutes and API spend doubles. | Full multi-trial judge suite runs on every trivial commit. | Enforce the 4-tier CI trigger matrix and cache per-item runs. |
 
@@ -225,7 +236,7 @@ Trace one real failure on **Acme Internal Assistant** across a single sprint. Th
 
 1. **Incident & error analysis (Monday):** An `employee` user asked for the VP bonus band. Retrieval returned a mis-tagged draft memo, and the assistant leaked salary figures.
 2. **Local balanced tasks + check (Tuesday morning):** Add **30 balanced RBAC tasks** to dev: 15 restricted queries that must abstain and 15 allowed benefits questions. Write `check_rbac_and_abstention(role, retrieved_docs, answer)`.
-3. **Baseline, isolated fix, and transcript audit (Tuesday afternoon):** Running `k = 3` baseline trials shows 4/15 restricted tasks leak. You tighten the retrieval ACL pre-filter and abstention contract in one isolated PR. Paired runs hit 15/15 on both sides with zero over-refusals, and you read all 30 transcripts.
+3. **Baseline, fix, and audit (Tuesday afternoon):** Baseline `k = 3` trials show 4/15 restricted leaks. Tighten the ACL pre-filter and abstention rule in one PR. Paired runs hit 15/15 on both sides, and you read all 30 transcripts.
 4. **Offline CI regression gate (Wednesday):** After `k = 5` clean trials, graduate the 30 tasks into `rbac_abstention` on **CI Gate Tiers 1–2**.
 5. **Online sampled monitor (Thursday):** Run the exact same check asynchronously on **5% of live HR/finance traffic** to catch newly mis-tagged documents.
 6. **Runtime guardrail (Friday):** HR/finance intents are **Risk Tier 3**. Deploy the RBAC pre-filter and abstention check as a fail-closed **blocking guardrail**.
@@ -251,7 +262,7 @@ The 6-step loop and 4-tier CI structure stay identical across agents, while **wh
 | **Agentic RAG** (A1/A2) | Citation ID validity, RBAC pre-filter, abstention contract. | Unanswerable questions and cross-role queries. | Zero-commit corpus/wiki drift triggers CI Gate Tier 4 often. |
 | **Text-to-SQL** (A3) | Read-only SQL parser, allowed tables, execution result match. | Ambiguous schema questions that must ask for clarification. | Warehouse schema migrations break frozen suites silently. |
 | **Coding agent** (A6) | Hidden `FAIL_TO_PASS` and `PASS_TO_PASS` tests, linters, type checks. | Requests that should refuse unsafe edits or out-of-scope refactors. | Strict **Tests as Data** and read-only grader isolation are mandatory. |
-| **Deep research** (A8) | Source provenance, URL verification, claim-level grounding checks. | Questions with conflicting or missing web evidence. | High criteria drift and subjective synthesis. Calibrate claim-level judges often ([02-11](../02-offline-evals/11-long-horizon-and-research-agent-evals.md)). |
+| **Deep research** (A8) | Source provenance, URL verification, claim-level faithfulness checks. | Questions with conflicting or missing web evidence. | High criteria drift and subjective synthesis. Calibrate claim-level judges often ([02-11](../02-offline-evals/11-long-horizon-and-research-agent-evals.md)). |
 
 ---
 
