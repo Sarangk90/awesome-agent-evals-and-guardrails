@@ -71,7 +71,7 @@ flowchart TD
 ### 3.1 Syntactic validity
 
 - **What it measures:** Whether the generated SQL parses in the target dialect.
-- **Inputs required:** Generated SQL and target dialect. You do not need ground truth.
+- **Inputs required:** Generated SQL and target dialect. You do not need reference data.
 - **How to compute it:** Check whether `parse(sql, dialect)` succeeds, and divide valid queries by total queries. Use a real parser like [`sqlglot`](https://github.com/tobymao/sqlglot). Better yet, run the warehouse's own `EXPLAIN` or dry-run command to catch dialect-specific functions.
 - **Score range & interpretation:** 0 to 1. Modern LLMs with a known schema should score very close to 1. Lower scores usually indicate prompt or formatting issues such as markdown fences, trailing prose, or the wrong dialect.
 - **Pitfalls / gotchas:** Parsers vary in leniency. For example, `sqlglot` may accept SQL that Snowflake rejects, and vice versa. Strip markdown fences consistently before you parse, or you will only measure your post-processor.
@@ -81,7 +81,7 @@ flowchart TD
 ### 3.2 Schema validity
 
 - **What it measures:** Whether every referenced table and column exists in the role-visible schema without hallucinated identifiers.
-- **Inputs required:** Generated SQL and the schema catalog (optionally filtered by user role). You do not need ground truth.
+- **Inputs required:** Generated SQL and the schema catalog (optionally filtered by user role). You do not need reference data.
 - **How to compute it:** Parse the query, qualify columns against the schema, and flag unknown tables or columns.
 - **Score range & interpretation:** 0 to 1 (fraction of queries with zero unknown identifiers). Hallucinated columns typically indicate poor schema linking or overly long schema prompts.
 - **Pitfalls / gotchas:**
@@ -684,7 +684,7 @@ schema_linking_scores(["WITH orders AS (SELECT * FROM orders) SELECT * FROM orde
 
 Most agents summarize SQL result rows into natural language (for example, "EMEA revenue in Q3 was $4.12M, up 8% QoQ"). Even when the SQL query is correct, the generator can misread a column, use the wrong units, or hallucinate a trend. Because the user only sees the prose answer, evaluate the final response directly:
 
-| Eval | Inputs | Method | Ground truth? |
+| Eval | Inputs | Method | Reference data? |
 |---|---|---|---|
 | **Numeric grounding** | answer, result rows | Extract numbers from answer; each must match a value (or simple derivation) in the result within tolerance | No |
 | **Answer faithfulness to result** | answer, result rows | LLM judge: is every claim supported by the rows? (same idea as RAG faithfulness; see [End-to-end RAG evals](./01-end-to-end-rag-evals.md)) | No |

@@ -13,7 +13,7 @@
     - Required guardrails by risk tier
     - How to choose blocking, sync, and fail-closed modes
 - **Prerequisites:** [Guardrails architecture](../04-guardrails/01-guardrails-architecture.md), [Threat model & OWASP](../04-guardrails/07-threat-model-owasp.md)
-- **Related:** [Eval selection](./01-eval-selection-decision-tree.md), [Input guardrails](../04-guardrails/02-input-guardrails.md), [Tool & action guardrails](../04-guardrails/05-tool-and-action-guardrails.md), [Access control & RBAC](../04-guardrails/06-access-control-rbac.md), [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
+- **Related:** [Eval selection](./01-eval-selection-decision-tree.md), [Agent archetypes](../00-foundations/05-agent-archetypes.md), [Input guardrails](../04-guardrails/02-input-guardrails.md), [Tool & action guardrails](../04-guardrails/05-tool-and-action-guardrails.md), [Access control & RBAC](../04-guardrails/06-access-control-rbac.md), [CI/CD gates & coding agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md), [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md)
 
 ---
 
@@ -324,7 +324,7 @@ See [Guardrail tools](../07-tooling-landscape/02-guardrail-tools.md) for a compa
 
 ## 11. Per-archetype recommended guardrail stack
 
-These archetypes match [eval selection §2](./01-eval-selection-decision-tree.md#2-the-five-input-questions). In the tables below, `B` = blocking, `NB` = non-blocking, `S` = synchronous, and `A` = asynchronous.
+These archetypes match [eval selection §2](./01-eval-selection-decision-tree.md#2-the-five-input-questions). In the tables below, `B` = blocking, `NB` = non-blocking, `S` = synchronous, and `A` = asynchronous. For A6–A9 (coding, browser/computer-use, deep research, and policy-bound workflow agents), layer the domain controls from [Agent archetypes](../00-foundations/05-agent-archetypes.md#4-the-archetype-table), [Tool & action guardrails §17](../04-guardrails/05-tool-and-action-guardrails.md#17-coding-and-computer-use-agents), and [Tests as Data for coding agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md) on top of A2/A4 below.
 
 ### 11.1 A1: Simple RAG chatbot
 

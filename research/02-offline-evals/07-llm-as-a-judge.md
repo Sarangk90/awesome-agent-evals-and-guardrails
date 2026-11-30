@@ -47,7 +47,7 @@ flowchart TD
 | **Code** | Free, deterministic, exact, can block | Only verifiable properties | Format, schema, citations exist, SQL execution match, length, keywords, tool-call args |
 | **LLM judge** | Scales semantic judgments, cheap relative to humans, gives rationales | Biased, noisy, drifts with model updates, must be validated | Faithfulness, relevance, tone, policy, instruction adherence, equivalence |
 | **Small fine-tuned judge / classifier** | Cheap, fast, can run inline as a guardrail | Narrow; may not transfer to your domain | Hallucination/NLI checks, toxicity, PII, prompt injection |
-| **Human (SME)** | Defines ground truth, catches unknown unknowns | Slow, expensive, inconsistent without guidelines | Defining criteria, labelling calibration sets, error analysis, high-stakes sign-off |
+| **Human (SME)** | Defines reference data, catches unknown unknowns | Slow, expensive, inconsistent without guidelines | Defining criteria, labelling calibration sets, error analysis, high-stakes sign-off |
 
 **Order of operations (opinionated):** Run error analysis on real traces *before* you build any judges (see [Production data flywheel](../01-datasets/04-production-data-flywheel.md)). Build judges only for failure modes that you have actually observed and care about fixing. A judge for a hypothetical failure mode adds cost without signal.
 
@@ -269,7 +269,7 @@ Follow this workflow from [Hamel Husain's LLM-as-a-Judge guide](https://hamel.de
 
 ### 7.3 Agreement metrics
 
-Treat human labels as ground truth and evaluate the judge as a binary classifier (where `PASS` is positive and `FAIL` is negative):
+Treat human labels as reference data and evaluate the judge as a binary classifier (where `PASS` is positive and `FAIL` is negative):
 
 ```text
 TPR (sensitivity) = judge PASS ∧ human PASS / human PASS      # good answers correctly passed

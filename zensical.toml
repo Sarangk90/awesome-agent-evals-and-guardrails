@@ -4,7 +4,7 @@
 
 [project]
 site_name = "Agent Evals & Guardrails"
-site_description = "A practitioner's guide to evaluating and guarding agentic RAG applications."
+site_description = "A practitioner's guide to evaluating and guarding AI agents."
 site_url = "https://sarangk90.github.io/awesome-agent-evals-and-guardrails/"
 repo_url = "https://github.com/Sarangk90/awesome-agent-evals-and-guardrails"
 repo_name = "Sarangk90/awesome-agent-evals-and-guardrails"

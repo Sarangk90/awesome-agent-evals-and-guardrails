@@ -37,7 +37,7 @@ Offline evals ask: *"Does version B beat version A on our golden dataset?"* Onli
 | Dimension | Offline evals | Online evals |
 |---|---|---|
 | Data | Curated datasets (golden, synthetic, replayed); see [Dataset strategy](../01-datasets/01-dataset-strategy.md) | Live traffic, real users, real query distribution |
-| Ground truth | Usually available (reference answers, relevant doc IDs, gold SQL) | Usually **absent** (requires reference-free metrics, proxies, and feedback) |
+| Reference data | Usually available (reference answers, relevant doc IDs, gold SQL) | Usually **absent** (requires reference-free metrics, proxies, and feedback) |
 | When | Before release (CI gates and experiments) | During and after release, continuously |
 | Coverage | Only scenarios you anticipated and added | Everything users actually ask, including the long tail |
 | Repeatability | High (fixed inputs and pinned versions) | Low (inputs, corpus, and provider behavior change) |
@@ -57,14 +57,14 @@ flowchart LR
     E --> A
 ```
 
-### 1.2 The core constraint: no ground truth
+### 1.2 The core constraint: no reference data
 
 In production, you rarely have a reference answer, relevant document IDs, or gold SQL. Online evals therefore rely on four signal sources:
 
 1. **Reference-free metrics.** Evaluate the output against inputs already in the trace: the query, retrieved context, tool outputs, and system policy. Examples include faithfulness (answer vs. retrieved context), answer relevance (answer vs. query), and context relevance (context vs. query).
 2. **Deterministic invariants.** Check rules that every valid response must satisfy. Examples include valid JSON schemas, resolving citations, and read-only SQL on allowed tables.
 3. **Behavioral proxies.** Track explicit user feedback and implicit signals such as retries, escalations, and copy events (see [User feedback & implicit signals](./03-user-feedback-and-implicit-signals.md)).
-4. **Delayed ground truth.** Join downstream outcomes back onto traces when they arrive later. Examples include resolved tickets, SME audit reviews, or disputed SQL numbers.
+4. **Delayed reference outcomes.** Join downstream outcomes back onto traces when they arrive later. Examples include resolved tickets, SME audit reviews, or disputed SQL numbers.
 
 > **Rule of thumb:** Run reference-based metrics offline. Online, use a reference-free proxy or collect human reference labels on a small sample.
 
@@ -89,7 +89,7 @@ Deterministic checks are fast, cheap, and unambiguous. Run them on **every** req
 #### Card: Structured-output / schema validity
 
 - **What it measures:** Whether the model response or tool-call payload matches the required schema.
-- **Inputs required:** Raw model output and a JSON Schema or Pydantic model. **No ground truth required.**
+- **Inputs required:** Raw model output and a JSON Schema or Pydantic model. **No reference data required.**
 - **How to compute it:** Run `valid = schema.validate(output)` and report `invalid_rate = invalid / total`.
 - **Score range & interpretation:** Binary flag per request and failure rate over time. On a constrained-decoding (structured-output) endpoint, a sustained non-zero rate has three usual causes: a bug, output truncation at `max_tokens`, or a provider refusal. Break the rate down by cause (`finish_reason`, refusal field). See the [OpenAI structured outputs guide](https://developers.openai.com/api/docs/guides/structured-outputs) for refusals and incomplete responses.
 - **Pitfalls:** Automatic retries can hide schema failures. Log the first attempt and retry count, not just the final outcome.
@@ -99,7 +99,7 @@ Deterministic checks are fast, cheap, and unambiguous. Run them on **every** req
 #### Card: Citation resolution
 
 - **What it measures:** Whether every citation in the answer points to a retrieved document that the user has permission to read.
-- **Inputs required:** Answer text (parsed citations), retrieved document IDs, and the user's ACL. **No ground truth required.**
+- **Inputs required:** Answer text (parsed citations), retrieved document IDs, and the user's ACL. **No reference data required.**
 - **How to compute it:**
 
     ```text
@@ -120,7 +120,7 @@ Deterministic checks are fast, cheap, and unambiguous. Run them on **every** req
 #### Card: SQL validity and safety
 
 - **What it measures:** Whether generated SQL parses, remains read-only, queries only allowed tables/columns, and executes within limits.
-- **Inputs required:** Generated SQL, SQL dialect, user's allowed schema list, and execution status or error. **No ground truth required.**
+- **Inputs required:** Generated SQL, SQL dialect, user's allowed schema list, and execution status or error. **No reference data required.**
 - **How to compute it:** Parse the query with `sqlglot` and inspect the AST for statement type and referenced tables. Compare tables against the allow-list, and log execution status, row count, and duration.
 - **Signals to emit:** `sql_parse_ok`, `sql_readonly`, `sql_tables_allowed`, `sql_exec_ok`, `sql_exec_error_class` (syntax / permission / timeout / unknown column), `sql_row_count`, `sql_empty_result`, `sql_duration_ms`.
 - **Score range & interpretation:** Binary flags tracked as rates over time. A spike in `unknown column` errors usually signals **schema drift** (see [Monitoring & drift](./04-monitoring-alerting-and-drift.md)).
@@ -131,7 +131,7 @@ Deterministic checks are fast, cheap, and unambiguous. Run them on **every** req
 #### Card: Empty / weak retrieval
 
 - **What it measures:** Whether the retriever returned zero documents or only low-similarity chunks.
-- **Inputs required:** Retrieved document IDs and scores before and after reranking. **No ground truth required.**
+- **Inputs required:** Retrieved document IDs and scores before and after reranking. **No reference data required.**
 - **How to compute it:**
 
     ```text
@@ -147,7 +147,7 @@ Deterministic checks are fast, cheap, and unambiguous. Run them on **every** req
 #### Card: Refusal / non-answer detection
 
 - **What it measures:** Whether the assistant declined to answer, deflected ("I don't have information about…"), or asked for clarification.
-- **Inputs required:** Answer text. **No ground truth required.**
+- **Inputs required:** Answer text. **No reference data required.**
 - **How to compute it:** Start with regex patterns tuned to your prompt's refusal phrasing. Upgrade to a lightweight classifier or cheap LLM judge when regexes miss new refusal phrasing.
 - **Score range & interpretation:** Track as a rate over time because **both directions matter**. A rising rate can indicate over-blocking guardrails or broken retrieval, while a falling rate on out-of-scope queries can indicate hallucination.
 - **Pitfalls:** Many refusals are valid, such as RBAC denials or out-of-scope requests. Break down the refusal rate by reason (`no_context`, `policy`, `rbac`, `out_of_scope`) rather than treating all refusals as errors.
@@ -547,13 +547,13 @@ For background, see Chapelle et al., ["Large-scale validation and analysis of in
 
 ## 6. Mapping offline metrics to online counterparts
 
-| Offline metric | Needs ground truth offline? | Online counterpart | Feasible online? | Notes |
+| Offline metric | Needs reference data offline? | Online counterpart | Feasible online? | Notes |
 |---|---|---|---|---|
 | **Answer correctness** (vs reference) | Yes | Delayed SME review on a sample, user corrections, negative follow-ups, and judged faithfulness as a partial proxy | **Partially** | True correctness requires human review or delayed outcomes. Faithful answers over stale docs are still wrong |
 | **Faithfulness / groundedness** | No (reference-free) | Same LLM judge run asynchronously on a sample | **Yes** | Highest-value online judge for RAG systems |
 | **Answer relevancy** | No | Same LLM judge on a sample, plus rephrase/retry rates | **Yes** | Inexpensive and correlates with retry signals |
 | **Context precision** | Usually yes (or judge-based) | LLM-judged context relevance per retrieved chunk | **Yes (judge variant)** | Reference-based precision is not feasible online |
-| **Context recall** | Yes (reference answer / contexts) | Proxies only: weak/empty retrieval rate, `no_context` refusals, unsupported-claim rate | **No (proxies only)** | You cannot measure missed documents without ground truth; sample traces for SME labeling |
+| **Context recall** | Yes (reference answer / contexts) | Proxies only: weak/empty retrieval rate, `no_context` refusals, unsupported-claim rate | **No (proxies only)** | You cannot measure missed documents without reference data; sample traces for SME labeling |
 | **precision@k, MAP, nDCG** | Yes (relevance labels) | Judge-labeled relevance of top-$k$ chunks on a sample, or interleaving click data | **Partially** | Judge labels approximate relevance, while clicks carry position bias |
 | **recall@k, hit rate** | Yes | Delayed SME labeling on a sample | **No** | Cannot know total relevant documents in corpus at request time |
 | **MRR** | Yes | Rank of first clicked or cited source (biased proxy) | **Partially** | Heavy position bias |
@@ -642,7 +642,7 @@ Follow this checklist when promoting traces to datasets:
 
 ## Key takeaways
 
-- Evaluate live traffic without ground truth by combining **deterministic invariants, reference-free LLM judges, guardrail outcomes, and user signals**.
+- Evaluate live traffic without reference data by combining **deterministic invariants, reference-free LLM judges, guardrail outcomes, and user signals**.
 - Run **deterministic checks and fast classifiers on 100%** of requests, and run **LLM judges asynchronously on a statistically sized sample**. The exception is the HR/finance groundedness check, which runs synchronously and blocks.
 - Size samples for the question you ask: ~500 judged traces bound a 5% rate to about ±2 points, but detecting a 2-point change needs about 2,200 per period. Report Wilson intervals and correct judged rates for judge error.
 - Keep **uniform random samples** for dashboard reporting strictly separate from **risk-triggered samples** used for bug discovery.

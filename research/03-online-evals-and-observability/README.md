@@ -3,7 +3,7 @@
 > **TL;DR**
 >
 > - **Instrument full traces first.** Capture every retrieval, rerank, LLM call, tool call, SQL query, and guardrail decision in production.
-> - **Evaluate live traffic without ground truth.** Run deterministic checks on 100% of requests and reference-free LLM judges on samples.
+> - **Evaluate live traffic without reference data.** Run deterministic checks on 100% of requests and reference-free LLM judges on samples.
 > - **Combine user signals with monitoring.** Link explicit and implicit feedback to traces, track segmented KPIs, and detect drift early.
 > - **Close the production flywheel.** Route production failures and incident findings back into your offline evaluation datasets.
 
@@ -17,7 +17,7 @@
 
 ---
 
-Offline evals tell you whether a version is ready to ship. This section covers what happens **after** you ship. You trace every agent step, evaluate live traffic without ground truth, and collect user feedback. You also monitor KPIs and SLOs, detect drift, and respond to AI quality incidents. Every online signal feeds back into your datasets and offline evals. This loop keeps agentic RAG applications improving instead of decaying.
+Offline evals tell you whether a version is ready to ship. This section covers what happens **after** you ship. You trace every agent step, evaluate live traffic without reference data, and collect user feedback. You also monitor KPIs and SLOs, detect drift, and respond to AI quality incidents. Every online signal feeds back into your datasets and offline evals. This loop keeps agentic RAG applications improving instead of decaying.
 
 This section uses an **internal enterprise assistant** as a running example. The assistant answers questions over company documents with vector search and queries a data warehouse with text-to-SQL. It also calls tools such as `create_ticket` and serves users across different roles (RBAC).
 
@@ -31,6 +31,8 @@ This section uses an **internal enterprise assistant** as a running example. The
 | [04-monitoring-alerting-and-drift.md](./04-monitoring-alerting-and-drift.md) | KPI catalog, dashboards, AI SLOs and error budgets, multi-window burn-rate alerting, query/corpus/model/judge drift detection, drift statistics (PSI, KS, embedding drift), incident runbooks, kill switches, and re-evaluation cadence | You are setting up dashboards and on-call alerts, or debugging a silent quality drop |
 
 ## Suggested reading order
+
+> **Reading order vs. file numbers:** Read `02-observability-and-tracing.md` **before** `01-online-evals.md`. File numbering keeps existing URLs stable, while tracing is the prerequisite for every online check.
 
 1. **Start with [Observability & tracing](./02-observability-and-tracing.md).** Every other practice in this section depends on complete traces.
 2. **Read [Online evals](./01-online-evals.md).** Learn which deterministic checks and judges to run on your traces.

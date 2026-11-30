@@ -28,7 +28,7 @@ However, raw user feedback has four major limitations:
 - **Ambiguity:** A thumbs-down can mean wrong facts, high latency, bad formatting, a policy refusal, or frustration with company policy.
 - **Latency lag:** Downstream signals (such as reopened tickets or disputed finance numbers) arrive hours or days after the conversation.
 
-Use feedback to **surface and prioritize** candidate failures, and verify them with LLM judges and human reviewers before treating them as ground truth.
+Use feedback to **surface and prioritize** candidate failures, and verify them with LLM judges and human reviewers before treating them as reference data.
 
 ---
 

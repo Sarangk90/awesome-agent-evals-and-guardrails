@@ -530,7 +530,7 @@ Automated PII scrubbers miss unusual name formats and contextual identifiers (su
 
 ## 8. Keeping datasets fresh (docs drift)
 
-In RAG systems, ground truth lives in changing documents. A golden answer written in March can become wrong by October, causing your evaluation to penalize a correct system.
+In RAG systems, reference answers live in changing documents. A golden answer written in March can become wrong by October, causing your evaluation to penalize a correct system.
 
 ### 8.1 Types of drift that break datasets
 

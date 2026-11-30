@@ -51,7 +51,7 @@ Treat these effort ranges as heuristics for a 2–5 person team building one age
 |---|---|---|
 | **Product owner (PO)** | PM or business lead | Success criteria, acceptance thresholds, launch decision |
 | **AI/ML engineer (AIE)** | App/LLM engineer | Tracing, eval harness, judges, experiments, fixes |
-| **Domain SME** | Analyst, HR/finance/legal expert, support lead | Ground truth, rubric definitions, judge alignment labels |
+| **Domain SME** | Analyst, HR/finance/legal expert, support lead | Reference data, rubric definitions, judge alignment labels |
 | **Data/platform engineer (DE)** | Data platform team | Retrieval index, DB snapshots, RLS/ACLs, pipelines |
 | **Security (SEC)** | AppSec / AI red team | Threat model, guardrail review, red teaming |
 | **Risk/Compliance/Legal (RC)** | Compliance officer, privacy, legal | Regulatory requirements, data handling, required sign-off for Tier 3 |
@@ -68,7 +68,7 @@ In the table below, `R` = Responsible, `A` = Accountable, `C` = Consulted, and `
 | Golden dataset creation | I | R | **A** | C | I | I | I |
 | Tracing & observability | I | **R/A** | I | C | I | I | C |
 | Retrieval eval data (relevant IDs) | I | R | **A** | C | I | I | I |
-| Text-to-SQL gold set & DB snapshot | I | R | **A** | R | I | I | I |
+| Text-to-SQL golden dataset & DB snapshot | I | R | **A** | R | I | I | I |
 | LLM judge build & alignment | I | **R/A** | R | I | I | I | I |
 | Threat model & risk tier | C | R | I | C | **A** | R | I |
 | Guardrail implementation | I | **R/A** | I | R | C | C | C |

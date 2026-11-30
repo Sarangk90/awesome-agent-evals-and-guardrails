@@ -84,7 +84,7 @@ Include `optional_calls` and `forbidden_calls` in every test case. Strict refere
 ### 2.1 Tool selection accuracy
 
 - **What it measures:** Whether the agent selects the right tool (or correctly chooses **no tool**) at a single decision step.
-- **Inputs required:** User input, conversation state, and expected tool name(s). Requires ground truth.
+- **Inputs required:** User input, conversation state, and expected tool name(s). Requires reference data.
 - **How to compute it:**
 
     ```text
@@ -402,7 +402,7 @@ When a task admits many valid tool sequences, use a rubric-based LLM judge inste
 ### 4.1 Final-state checks (τ-bench style)
 
 - **What it measures:** Whether the external environment reaches the exact expected state at the end of the run. This is the strongest, most path-independent metric for action-taking agents.
-- **Inputs required:** Initial state fixture, sandboxed tools connected to an isolated test database, and state assertions. Requires ground truth.
+- **Inputs required:** Initial state fixture, sandboxed tools connected to an isolated test database, and state assertions. Requires reference data.
 - **How to compute it:** Reset the sandbox to the initial fixture, run the agent, and run assertions against the resulting database state. **τ-bench** (Yao et al., 2024) popularized this pattern. A run succeeds only when the final database state matches the goal state and the response includes required user details:
 
     ```text

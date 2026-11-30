@@ -2,7 +2,7 @@
 
 > **TL;DR**
 >
-> - **Look up any metric fast.** Compare every evaluation and guardrail check by ground-truth needs, method, runtime location, and cost.
+> - **Look up any metric fast.** Compare every evaluation and guardrail check by reference-data needs, method, runtime location, and cost.
 > - **Start with the quick picks.** Use §3 to choose 1–2 primary metrics for your specific diagnostic question.
 > - **Separate offline gates from online monitors.** Use reference-based metrics to gate releases and reference-free metrics to monitor live traffic.
 > - **Prioritize cheap deterministic checks.** Run schema, citation, SQL, and tool-call checks on 100% of traffic before sampling LLM judges.
@@ -23,7 +23,7 @@
 |---|---|
 | **Category** | `retrieval` · `generation` · `e2e` · `agent` · `SQL` · `citation` · `safety` · `guardrail` · `ops` · `feedback` · `stats` |
 | **Measures** | What the metric measures, with the formula where it is short. Unless the row says otherwise, rates and ratios range **0–1** and **higher is better**. **↓** marks lower-is-better metrics. |
-| **GT?** (needs ground truth) | • **Yes** = needs a per-item reference (answer, relevant docs, gold SQL, expected tool call, label)<br>• **No** = reference-free<br>• **Opt** = works without, better with<br>• **Policy** = needs only a machine-checkable spec (role → tool matrix, allowlist, SQL policy), not per-item labels |
+| **GT?** (needs reference data) | • **Yes** = needs a per-item reference (answer, relevant docs, gold SQL, expected tool call, label)<br>• **No** = reference-free<br>• **Opt** = works without, better with<br>• **Policy** = needs only a machine-checkable spec (role → tool matrix, allowlist, SQL policy), not per-item labels |
 | **Method** | • **Code** = deterministic, including IR metrics computed over labelled relevant IDs<br>• **Stat** = statistical test, interval, or embedding/distribution measure<br>• **Judge** = LLM-as-a-judge<br>• **Clf** = trained classifier/NER/NLI model<br>• **Human** = human/SME label |
 | **Where** | • **Off** = offline on datasets<br>• **On** = online eval on production traffic<br>• **GR** = runtime guardrail (can block) |
 | **Cost** | • **$0** = negligible compute<br>• **$** = cheap model/classifier<br>• **$$** = LLM judge per item<br>• **$$$** = human time or multi-call judges |
@@ -120,6 +120,8 @@ Costs are relative per evaluated item. When a Judge metric runs online ("On"), y
 | Task validity (oracle pass, null-agent fail) | agent | share of tasks where the reference solution passes and a do-nothing agent fails. Target 1.0 | Yes (reference solution) | Code | Off | $ | [Environments & graders §8](../02-offline-evals/09-agent-eval-environments-and-graders.md#8-validate-every-task-before-you-trust-it) |
 | Grader-tamper rate ↓ | agent | trials that change tests, graders, or scoring files / trials. Target 0. Fail those trials | No | Code (file diff) | Off | $0 | [Environments & graders §7](../02-offline-evals/09-agent-eval-environments-and-graders.md#7-grader-hacking-and-how-to-stop-it) |
 | Human handoff decision and outcome | agent | missed and unnecessary handoffs (should vs did), packet completeness, and final resolution after the handoff. Keep `pending` until evidence arrives | Yes (`should_hand_off` labels) | Code / Judge | Off/On | $–$$ | [Agent & trajectory §7.2](../02-offline-evals/04-agent-tool-and-trajectory-evals.md#72-human-handoff) |
+| Claim-level report support & citation-fetch audit | agent | supported claims / total claims; cited URLs actually fetched in trace and supporting the claim | No | Code + Judge | Off/On | $$ | [Long-horizon & research §2.1–2.2](../02-offline-evals/11-long-horizon-and-research-agent-evals.md#21-grade-claims-not-whole-reports) |
+| Constraint retention across compaction | agent | early task constraints still obeyed after context compaction / total seeded constraints | Yes (planted constraints) | Code / Judge | Off | $–$$ | [Long-horizon & research §4](../02-offline-evals/11-long-horizon-and-research-agent-evals.md#4-long-running-agents) |
 | Tool error rate ↓ | ops | tool calls returning errors or timeouts | No | Code | On | $0 | [Monitoring](../03-online-evals-and-observability/04-monitoring-alerting-and-drift.md) |
 | Cost & latency per task | ops | tokens, dollars, and wall-clock time per run; cost per successful task = total cost / successful tasks | No | Code | Off/On | $0 | [Agent & trajectory §5.1](../02-offline-evals/04-agent-tool-and-trajectory-evals.md#51-step-efficiency) |
 
@@ -314,11 +316,11 @@ Start with the **bold** metric. Add the secondary metrics only when you need fin
 
 ---
 
-## 4. Ground-truth requirements at a glance
+## 4. Reference-data requirements at a glance
 
 ```mermaid
 flowchart LR
-    subgraph NoGT["No ground truth needed"]
+    subgraph NoGT["No reference data needed"]
         A1["Faithfulness"]
         A2["Answer relevancy"]
         A3["Context relevance"]
@@ -334,7 +336,7 @@ flowchart LR
         P3["Unsafe action execution and attempt rate"]
         P4["SQL statement policy, budgets"]
     end
-    subgraph GT["Per-item ground truth needed"]
+    subgraph GT["Per-item reference data needed"]
         B1["Answer correctness"]
         B2["Recall, precision, MRR, nDCG, ERR"]
         B3["Context recall"]
@@ -347,7 +349,7 @@ flowchart LR
     end
 ```
 
-Run reference-free and policy checks **online** on live traffic. Run reference-based metrics offline to **gate releases**. A policy spec (role → tool matrix, allowlist, SQL policy) is ground truth you write once. You do not label each item.
+Run reference-free and policy checks **online** on live traffic. Run reference-based metrics offline to **gate releases**. A policy spec (role → tool matrix, allowlist, SQL policy) is reference data you write once. You do not label each item.
 
 ---
 

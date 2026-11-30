@@ -382,7 +382,7 @@
 
 **OWASP Top 10 for LLM Applications:** A widely used community list of the ten biggest security risks in LLM applications. The current edition is **2026**: for example, Prompt Injection (`LLM01:2026`), Sensitive Information Disclosure (`LLM02:2026`), and Excessive Agency (`LLM03:2026`). Always write the year, because IDs change between editions. → [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md)
 
-**OWASP Top 10 for Agentic Applications:** A companion OWASP list (2026 edition) for autonomous agents, with IDs `ASI01`–`ASI10`, such as Agent Goal Hijack (`ASI01`), Tool Misuse and Exploitation (`ASI02`), and Memory & Context Poisoning (`ASI06`). → [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md) → [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md)
+**OWASP Top 10 for Agentic Applications:** A companion OWASP list (2026 edition) for autonomous agents, with IDs `ASI01`–`ASI10`, such as Agent Goal Hijack (`ASI01`), Tool Misuse and Exploitation (`ASI02`), and Memory & Context Poisoning (`ASI06`). → [Threat Model & OWASP](../04-guardrails/07-threat-model-owasp.md)
 
 ## P
 

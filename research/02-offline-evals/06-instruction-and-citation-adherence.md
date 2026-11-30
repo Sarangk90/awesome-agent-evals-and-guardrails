@@ -224,7 +224,7 @@ Agents generate structured outputs on almost every turn, including tool-call arg
 ### 3.1 Parse rate and schema validity
 
 - **What it measures:** Whether the output parses and validates against your schema (required fields, types, enums, ranges, and regex patterns).
-- **Inputs required:** Raw model output and target schema (JSON Schema or Pydantic model). You do not need ground truth.
+- **Inputs required:** Raw model output and target schema (JSON Schema or Pydantic model). You do not need reference data.
 - **How to compute it:** Compute `parse_rate = parsed / total` and `schema_valid_rate = valid / total`. Log specific **validation error classes** (missing field, wrong type, invalid enum, extra field).
 - **Score range & interpretation:** 0 to 1. When you use native structured outputs or constrained decoding, syntactic validity should reach ~1.0, leaving only **semantic** field errors.
 - **Pitfalls / gotchas:** Watch for markdown code fences wrapping JSON, trailing explanations, and overly permissive schemas (like `str` instead of `Enum`). Tighten your schema first; strict schemas improve both evaluation signal and runtime guardrails.
@@ -494,7 +494,7 @@ These metrics catch cases where the model cites a tangential document (like an o
 
 ## 5. Deterministic vs judge: choosing the checker
 
-| Eval | Deterministic option | Needs NLI / judge? | Ground truth? | Online-able? |
+| Eval | Deterministic option | Needs NLI / judge? | Reference data? | Online-able? |
 |---|---|---|---|---|
 | Length / count / keyword / ends-with | ✅ | No | No | ✅ blocking or rewrite |
 | Response language | ✅ (language-ID model) | No | No | ✅ |

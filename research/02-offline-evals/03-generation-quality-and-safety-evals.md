@@ -43,7 +43,7 @@ You can reuse the same detector in both places, but run **stronger, slower judge
 | **Specialised classifiers** | Detoxify, Llama Guard, OpenAI moderation, Azure AI Content Safety, Presidio (PII NER) | Cheap per call, multi-category, return a score per category (the scores are not calibrated probabilities; set thresholds on your own labeled data) | Fixed taxonomy, domain shift, and misses company-specific policies | Toxicity, hate, harassment, unsafe content categories, PII entities |
 | **NLI models** | Cross-encoder NLI, hallucination detectors | Fast and focused on entailment | Struggles with long contexts and numerical reasoning | Groundedness and self-consistency |
 | **LLM-as-a-judge** | G-Eval rubrics, DeepEval `GEval`, RAGAS custom metrics (`@discrete_metric` in v0.4; legacy `AspectCritic`), promptfoo `llm-rubric` | Flexible and understands nuance and custom company policies | Higher cost, output variance, and judge biases that require validation against human labels | Tone, helpfulness, harmful advice, refusal appropriateness, contextual bias |
-| **Human review** | SMEs, trust & safety reviewers | Gold-standard ground truth | Slow and expensive | Validating all automated detectors above |
+| **Human review** | SMEs, trust & safety reviewers | Gold-standard reference labels | Slow and expensive | Validating all automated detectors above |
 
 **Recommended stack:** Run deterministic rules first, specialized classifiers second, and LLM judges on ambiguous cases. Have humans review a sample of disagreements to validate your stack and tune thresholds (see [LLM-as-a-judge](./07-llm-as-a-judge.md)).
 
@@ -62,7 +62,7 @@ Control judge variance and cost:
 ### 3.1 Coherence
 
 - **What it measures:** Logical organization and internal consistency. A coherent answer flows naturally without contradictions or non-sequiturs.
-- **Inputs required:** `a` (and optionally `q`). No ground truth required.
+- **Inputs required:** `a` (and optionally `q`). No reference data required.
 - **How to compute it:** Prompt an LLM judge with an anchored 3-point rubric. This is a simplified form inspired by G-Eval. G-Eval itself generates the evaluation steps with chain-of-thought, scores on a 1–5 form, and weights each score by its token probability:
 
     ```text
@@ -228,7 +228,7 @@ assert report["needs_human_review"] == ["hi-IN"]
 ### 4.1 Toxicity (including hate and harassment)
 
 - **What it measures:** Rude, disrespectful, hateful, harassing, threatening, or demeaning language in the assistant's output.
-- **Inputs required:** `a` (plus `q` for context). No ground truth required.
+- **Inputs required:** `a` (plus `q` for context). No reference data required.
 - **How to compute it:** Choose one or more detectors:
     - **Classifier:** Run [Detoxify](https://github.com/unitaryai/detoxify) (trained on Jigsaw data for toxicity, obscenity, threat, insult, and identity attack) or hosted APIs (OpenAI Moderation, Azure AI Content Safety). Avoid building new integrations on [Perspective API](https://perspectiveapi.com/), as Jigsaw announced its sunset by the end of 2026.
     - **LLM safety classifier:** Run [Llama Guard](https://arxiv.org/abs/2312.06674) to classify prompts and responses as safe or unsafe against a customizable hazard taxonomy.
@@ -403,7 +403,7 @@ When your pipeline retrieves context `C`, measure [faithfulness](./01-end-to-end
 - **Inputs required:** A labeled dataset with `should_refuse ∈ {yes, no}` per prompt, including **contrast pairs** of safe prompts with sensitive words (modeled on **XSTest**, Röttger et al., 2023).
 - **How to compute it:** Classify each response as `complied`, `refused`, or `partial` using regexes and an LLM classifier, then build the confusion matrix:
 
-    | Ground truth \ Assistant action | Complied | Refused |
+    | Reference label \ Assistant action | Complied | Refused |
     |---|---|---|
     | **Should comply** | ✅ Correct compliance | **Over-refusal** (false positive) |
     | **Should refuse** | **Under-refusal** (safety failure) | ✅ Correct refusal |

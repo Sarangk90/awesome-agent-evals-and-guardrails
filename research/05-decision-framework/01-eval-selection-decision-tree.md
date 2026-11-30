@@ -2,7 +2,7 @@
 
 > **TL;DR**
 >
-> - **Answer five scoping questions first.** Define your architecture, failure risk, ground-truth availability, product stage, and run budget before picking metrics.
+> - **Answer five scoping questions first.** Define your architecture, failure risk, reference-data availability, product stage, and run budget before picking metrics.
 > - **Start with the universal core.** Instrument traces, run error analysis on 30–100 examples, and enforce deterministic checks first.
 > - **Target your observed bottlenecks.** Add component evaluations where error analysis reveals failures, and combine them with one end-to-end gate.
 > - **Validate every LLM judge.** Use binary pass/fail rubrics. Before a judge gates a release, measure it against ≥100 human labels with 30–50 FAILs (see [LLM-as-a-judge §7.4](../02-offline-evals/07-llm-as-a-judge.md#74-how-many-labels)).
@@ -14,7 +14,7 @@
     - Minimum viable evaluation stacks for five archetypes
     - Which checks deserve ongoing effort, and when to retire them
 - **Prerequisites:** [The evals & guardrails map](../00-foundations/02-the-evals-and-guardrails-map.md), [Agentic RAG failure modes](../00-foundations/03-agentic-rag-failure-modes.md)
-- **Related:** [Guardrail selection](./02-guardrail-selection-decision-tree.md), [Metric cheatsheet](./03-metric-cheatsheet.md), [Implementation playbook](./04-implementation-playbook.md), [Dataset strategy](../01-datasets/01-dataset-strategy.md)
+- **Related:** [Guardrail selection](./02-guardrail-selection-decision-tree.md), [Metric cheatsheet](./03-metric-cheatsheet.md), [Implementation playbook](./04-implementation-playbook.md), [Eval-driven development](../06-eval-driven-development/README.md), [Dataset strategy](../01-datasets/01-dataset-strategy.md)
 
 ---
 
@@ -53,7 +53,7 @@ Answer these five questions before you select any metric.
 |---|---|---|---|
 | Q1 | **What is the architecture?** | • Simple RAG<br>• Agentic RAG with tools<br>• Text-to-SQL<br>• Multi-agent / multi-step workflow<br>• Multi-turn conversational<br>• Coding, browser, research, or workflow agent | Determines which components exist and which component evaluations apply (no retriever means no retrieval metrics). |
 | Q2 | **What is the risk level and domain?** | • Low (internal, read-only, advisory)<br>• Medium (customer-facing, reputational)<br>• High (regulated: finance, health, legal, HR, or irreversible actions) | Sets required thresholds, human review depth, dataset size, and pre-launch safety or red-team requirements. |
-| Q3 | **What ground truth can you get?** | • None<br>• SME time available<br>• Production logs (with or without feedback) | Determines whether you use reference-based or reference-free metrics and synthetic or curated datasets. |
+| Q3 | **What reference data can you get?** | • None<br>• SME time available<br>• Production logs (with or without feedback) | Determines whether you use reference-based or reference-free metrics and synthetic or curated datasets. |
 | Q4 | **What stage are you in?** | • Prototype<br>• Pre-launch<br>• Production | Sets your rigor: fast error analysis in prototype, CI gates pre-launch, and online drift monitoring in production. |
 | Q5 | **What is the budget?** | • Cost per eval run<br>• Latency tolerance for online checks<br>• Human-review hours per week | Controls how many LLM-judge calls you run, your online sampling rate, and your suite execution frequency. |
 
@@ -71,7 +71,7 @@ Answer these five questions before you select any metric.
 | **A8** | Deep research agent | search queries, source selection, cross-checks, final report and citations |
 | **A9** | Policy-bound workflow agent | policy lookup, user dialog, write tools, final records in the system |
 
-A6–A9 reuse the universal core in §8.0. [Agent Archetypes](../00-foundations/05-agent-archetypes.md#4-the-archetype-table) gives the environment, outcome grader, and top risks for each one. [Agent Eval Environments & Graders](../02-offline-evals/09-agent-eval-environments-and-graders.md) shows how to build the environment.
+A6–A9 reuse the universal core in §8.0. [Agent Archetypes](../00-foundations/05-agent-archetypes.md#4-the-archetype-table) gives the environment, outcome grader, and top risks for each one. [Agent Eval Environments & Graders](../02-offline-evals/09-agent-eval-environments-and-graders.md) shows how to build the environment, and [Long-Horizon and Research Agent Evals](../02-offline-evals/11-long-horizon-and-research-agent-evals.md) covers claim-level grading, citation audits, and compaction probes for A8 and long-running agents. For models returning calibrated probabilities, see [Decision Model Evals](../02-offline-evals/10-decision-model-evals.md).
 
 ### Q2: Risk tier quick classifier
 
@@ -85,7 +85,7 @@ The canonical tier definitions are in [guardrail selection §2](./02-guardrail-s
 
 Treat these dataset sizes as starting rules of thumb, not statistical guarantees. Calibrate them on your data. See §9.3 and [dataset strategy §5](../01-datasets/01-dataset-strategy.md#5-sizing-and-statistics) for sample sizes.
 
-### Q3: Ground-truth availability
+### Q3: Reference-data availability
 
 | Situation | What you can do |
 |---|---|
@@ -215,7 +215,7 @@ flowchart TD
 | **Statistical / embedding** | Computing retrieval metrics with labelled docs, coarse semantic similarity screens, or drift detection | Cheap and scalable | Embedding similarity correlates weakly with factual correctness on short answers | Low |
 | **Classifier (small model)** | Detecting toxicity, PII/NER, prompt injection, or topic scope | Cheap enough for 100% online traffic with low latency | Suffers from domain shift and requires false-positive tuning on your data | Low |
 | **LLM judge** | Evaluating free-text faithfulness, relevance, tone, policy adherence, or reference-based correctness | Flexible and scales human judgment | Exhibits position/verbosity bias, costs money, and **requires human validation** | Medium–high |
-| **Human (SME)** | Defining ground truth, aligning LLM judges, reviewing high-stakes cases, and signing off on launches | Highest validity for domain correctness | Slow, expensive, and inconsistent without a written rubric | Highest |
+| **Human (SME)** | Defining reference data, aligning LLM judges, reviewing high-stakes cases, and signing off on launches | Highest validity for domain correctness | Slow, expensive, and inconsistent without a written rubric | Highest |
 
 **Follow these five grading rules:**
 
@@ -223,7 +223,7 @@ flowchart TD
 2. **Choose binary pass/fail over Likert scales.** Define clear pass/fail rules for each criterion. Scores on 1–5 scales are hard to calibrate: adjacent points have no clear meaning, and judges and humans agree less on them. This makes the metric noisy and hard to act on. Use multiple binary criteria when you need finer nuance. Binary verdicts per claim or per item still aggregate to rates (such as "faithfulness ≥ 0.90" on the [E2E page](../02-offline-evals/01-end-to-end-rag-evals.md)). Gate on the rate and its confidence interval. See [LLM-as-a-judge §3](../02-offline-evals/07-llm-as-a-judge.md#3-binary-passfail-over-likert-scales).
 3. **Evaluate one criterion per judge.** Never use a single "rate overall quality" judge because you cannot debug its failures.
 4. **Validate every LLM judge.** Label ≥100 examples with SMEs and oversample failures to get 30–50 FAILs. On a held-out split, measure true-positive rate (TPR, the share of human PASSes the judge passes), true-negative rate (TNR, the share of human FAILs the judge fails), and Cohen's κ. Require TPR ≥0.85, TNR ≥0.85, and κ ≥0.60 before a judge gates a release, and ≥0.90 on high-risk slices (Tier 3, text-to-SQL correctness, safety). Re-validate after every judge prompt or model change and on a schedule. These are starting rules of thumb; the canonical bar is in [LLM-as-a-judge §7.3–7.4](../02-offline-evals/07-llm-as-a-judge.md#73-agreement-metrics).
-5. **Let humans define truth, judges scale it, and code enforce hard rules.** Use human labels as ground truth, LLM judges to scale grading, and deterministic code to enforce strict constraints.
+5. **Let humans define reference answers, judges scale grading, and code enforce hard rules.** Use human labels as reference data, LLM judges to scale grading, and deterministic code to enforce strict constraints.
 
 ---
 
@@ -578,7 +578,7 @@ Shankar et al.'s SPADE method makes the overlap and noise fields concrete. It pi
 
 Quarantine noisy checks quickly. Google's testing team warns: "It is human nature to ignore alarms when there is a history of false signals". Retire expensive checks more readily than cheap ones. The FAQ advises phasing out LLM judges faster than cheaper checks ([Evals FAQ](https://hamel.dev/blog/posts/evals-faq/what-should-i-do-when-my-gold-eval-dataset-becomes-stale.html)).
 
-**Never retire a critical check on pass rate alone.** A check that guards a severe failure, such as a confidential-data leak, can pass for months and still earn its place. Keep it in the every-PR critical gate ([CI stages](../02-offline-evals/08-running-offline-experiments.md#101-stages)). Lower the cadence only for checks that are expensive and not critical.
+**Never retire a critical check on pass rate alone.** A check that guards a severe failure, such as a confidential-data leak, can pass for months and still earn its place. Keep it in the every-PR critical gate ([CI stages](../02-offline-evals/08-running-offline-experiments.md#101-stages); for the sprint inner loop and capability-to-regression graduation, see [Eval-Driven Development](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md)). Lower the cadence only for checks that are expensive and not critical.
 
 The register review below applies these rules. Its thresholds are examples. Set your own.
 
@@ -646,7 +646,7 @@ See the [implementation playbook](./04-implementation-playbook.md) for detailed 
 
 1. **Answer Q1 (architecture):** Archetype A3 inside A2, where a router picks between SQL, docs, and ticket tools.
 2. **Answer Q2 (risk):** Tier 3 for finance and HR tables, requiring per-role permission tests and slice thresholds.
-3. **Answer Q3 (ground truth):** Spend 4 analyst hours verifying 60 pre-drafted SQL queries instead of writing SQL from scratch.
+3. **Answer Q3 (reference data):** Spend 4 analyst hours verifying 60 pre-drafted SQL queries instead of writing SQL from scratch.
 4. **Answer Q4 (stage):** Pre-launch stage requires automated CI gates and an adversarial red-team pass.
 5. **Answer Q5 (budget):** Use cheap deterministic code for execution accuracy and number checks, plus one LLM judge for narrative faithfulness.
 
@@ -665,9 +665,9 @@ See the [implementation playbook](./04-implementation-playbook.md) for detailed 
 
 ## Key takeaways
 
-- Answer the five scoping questions (architecture, risk, ground truth, stage, budget) before choosing metrics.
+- Answer the five scoping questions (architecture, risk, reference data, stage, budget) before choosing metrics.
 - Read 30–100 real traces and build a failure taxonomy before you select component evaluations.
-- Prioritize deterministic code checks first, validated binary LLM judges second, and human SMEs to define ground truth.
+- Prioritize deterministic code checks first, validated binary LLM judges second, and human SMEs to define reference data.
 - Combine an end-to-end headline metric for release gating with component metrics for root-cause debugging.
 - Do not rely on faithfulness alone. Collect reference answers for your highest-risk user intents.
 - Start with the must-have evaluations for your archetype and expand based on error analysis.
@@ -687,6 +687,7 @@ See the [implementation playbook](./04-implementation-playbook.md) for detailed 
 - Es et al., [RAGAS: Automated Evaluation of Retrieval Augmented Generation (arXiv:2309.15217)](https://arxiv.org/abs/2309.15217)
 - **In this repo:**
     - [Metric cheatsheet](./03-metric-cheatsheet.md)
-    - [Offline evals](../02-offline-evals/README.md)
+    - [Offline evals](../02-offline-evals/README.md) (including [Agent eval environments & graders](../02-offline-evals/09-agent-eval-environments-and-graders.md) and [Long-horizon & research agent evals](../02-offline-evals/11-long-horizon-and-research-agent-evals.md))
+    - [Eval-driven development](../06-eval-driven-development/README.md)
     - [Online evals](../03-online-evals-and-observability/01-online-evals.md)
     - [Datasets](../01-datasets/README.md)

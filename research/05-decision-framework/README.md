@@ -12,7 +12,7 @@
     - Which guide solves your current problem
     - How to sequence your implementation
 - **Prerequisites:** [00-foundations](../00-foundations/README.md)
-- **Related:** [Agent archetypes](../00-foundations/05-agent-archetypes.md), [01-datasets](../01-datasets/README.md), [02-offline-evals](../02-offline-evals/README.md), [03-online-evals-and-observability](../03-online-evals-and-observability/README.md), [04-guardrails](../04-guardrails/README.md)
+- **Related:** [Agent archetypes](../00-foundations/05-agent-archetypes.md), [01-datasets](../01-datasets/README.md), [02-offline-evals](../02-offline-evals/README.md), [03-online-evals-and-observability](../03-online-evals-and-observability/README.md), [04-guardrails](../04-guardrails/README.md), [06-eval-driven-development](../06-eval-driven-development/README.md)
 
 This section uses one running example across all guides: an **internal enterprise assistant**. The assistant searches company documents, runs **text-to-SQL** queries, **calls tools** (tickets, email, web fetch), and enforces role-based access control (RBAC). HR/finance intents and tool-enabled turns are Tier 3; read-only policy Q&A is Tier 2 ([tiering](./02-guardrail-selection-decision-tree.md#2-risk-assessment-questionnaire)). You can apply these frameworks to simple RAG chatbots, agentic RAG, text-to-SQL agents, multi-agent workflows, and multi-turn assistants.
 
@@ -32,6 +32,8 @@ This section uses one running example across all guides: an **internal enterpris
 | **Unsure whether a score change is real** | [Statistics for release gates](./03-metric-cheatsheet.md#29-statistics-for-release-gates) | [Running offline experiments](../02-offline-evals/08-running-offline-experiments.md) |
 | **Short on budget or SME time** | [Budget section](./01-eval-selection-decision-tree.md#9-budget-making-the-plan-affordable) and [which dataset at which stage](./01-eval-selection-decision-tree.md#7-decision-which-dataset-at-which-stage) | [Synthetic datasets](../01-datasets/03-synthetic-datasets.md) |
 | **A lead planning a roadmap / reporting status** | [Maturity model](./05-maturity-model.md) (run the scorecard) | [Playbook RACI & 30/60/90 plan](./04-implementation-playbook.md#1-roles-and-raci) |
+| **Building a coding, browser, research, or workflow agent (A6–A9)** | [Agent archetypes](../00-foundations/05-agent-archetypes.md) and [Agent eval environments & graders](../02-offline-evals/09-agent-eval-environments-and-graders.md) | [Long-horizon & research agent evals](../02-offline-evals/11-long-horizon-and-research-agent-evals.md) and [Tool & action guardrails](../04-guardrails/05-tool-and-action-guardrails.md) |
+| **Evaluating a probabilistic / decision model** | [Decision model evals](../02-offline-evals/10-decision-model-evals.md) *(experimental)* | [Metric cheatsheet §2.9](./03-metric-cheatsheet.md#29-statistics-for-release-gates) |
 | **Shipping a prompt, retriever, or tool PR in a sprint** | [Eval-driven development: sprint loop](../06-eval-driven-development/01-sprint-loop-and-suite-hygiene.md) | [CI/CD gates & coding agents](../06-eval-driven-development/02-ci-gates-and-coding-agents.md) |
 
 ## Files in this section
@@ -40,7 +42,7 @@ This section uses one running example across all guides: an **internal enterpris
 |---|---|---|
 | [01-eval-selection-decision-tree.md](./01-eval-selection-decision-tree.md) | Five input questions, master decision tree, method choices, dataset mapping, and minimum eval stacks for five archetypes | You need to decide *which evals* to build |
 | [02-guardrail-selection-decision-tree.md](./02-guardrail-selection-decision-tree.md) | Canonical risk tiers, lethal-trifecta and Rule of Two check, agentic threats (OWASP 2026), required guardrails by tier, runtime modes, fail modes, latency budgets, and archetype stacks | You need to decide *which guardrails* to build and configure |
-| [03-metric-cheatsheet.md](./03-metric-cheatsheet.md) | One reference table of every metric, eval, and guardrail check with formulas, ground-truth needs, methods, and costs, plus guardrail measurement, statistics for release gates, and quick picks | You need to look up a metric fast |
+| [03-metric-cheatsheet.md](./03-metric-cheatsheet.md) | One reference table of every metric, eval, and guardrail check with formulas, reference-data needs, methods, and costs, plus guardrail measurement, statistics for release gates, and quick picks | You need to look up a metric fast |
 | [04-implementation-playbook.md](./04-implementation-playbook.md) | Phases 0–6 from defining success to the production flywheel, with checklists, RACI, CI gates, rollout and rollback criteria, and anti-patterns | You are planning or executing the rollout |
 | [05-maturity-model.md](./05-maturity-model.md) | Levels 0–4, minimum level by risk tier, capability matrix, self-assessment scorecard with gating practices, and step-by-step leveling checklists | You want to score your current state and plan next steps |
 

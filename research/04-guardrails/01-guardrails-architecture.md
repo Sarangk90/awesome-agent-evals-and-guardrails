@@ -46,7 +46,7 @@ Guardrails and evals often use the same underlying detectors, such as a toxicity
 | Latency budget | Minutes to hours is fine | Milliseconds to ~1 s, on the user's critical path |
 | Cost tolerance | Can use expensive judges on samples | Runs on 100% of traffic → must be cheap |
 | Cost of an error | A misleading number | A leaked document, a wrong action, or a frustrated user who was wrongly refused |
-| Ground truth | Often available (golden datasets) | Never available at decision time |
+| Reference data | Often available (golden datasets) | Never available at decision time |
 | Owner | ML / quality team | Shared: security, compliance, product, ML |
 
 Follow two core rules of thumb:

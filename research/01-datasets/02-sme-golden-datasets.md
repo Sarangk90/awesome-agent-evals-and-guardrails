@@ -15,7 +15,7 @@
     - How to handle unanswerable, partial, and false-premise questions
     - How to calculate and interpret Cohen's $\kappa$, Fleiss' $\kappa$, and Krippendorff's $\alpha$ (including ordinal scales and confidence intervals)
     - How skewed pass rates distort $\kappa$, and what to report instead
-    - How to find label errors in a gold set
+    - How to find label errors in a golden dataset
 - **Prerequisites:** [Dataset Strategy](./01-dataset-strategy.md)
 - **Related guides:**
     - [LLM-as-a-Judge](../02-offline-evals/07-llm-as-a-judge.md)
@@ -490,11 +490,11 @@ flowchart TD
 2. **Never majority-vote away expert knowledge.** If two junior reviewers outvote your senior HR policy owner on an HR rule, trust the policy owner and update the guideline.
 3. **Save adjudicated items as LLM-judge few-shot examples.** Hard boundary cases that required human adjudication make the best teaching examples for your automated judge. Keep them out of the judge's test split.
 
-### 8.1 Finding label errors in the gold set
+### 8.1 Finding label errors in the golden dataset
 
 Gold labels also contain errors. [Northcutt et al. (2021)](https://arxiv.org/abs/2103.14749) estimated that at least 3.3% of test-set labels, on average, are wrong across 10 widely used ML benchmarks. A wrong gold label penalizes a correct system on every run.
 
-Audit the gold set on a schedule:
+Audit the golden dataset on a schedule:
 
 - **Review rows where the system and a strong judge both disagree with the gold label.** If both say "Pass" and the label says "Fail", the label is often wrong. Send these rows back to adjudication. Do not flip them automatically.
 - **Review rows that fail across many system versions.** A row that every prompt and model fails can be a hard case, or a wrong reference.

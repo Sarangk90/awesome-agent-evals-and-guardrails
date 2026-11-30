@@ -751,7 +751,7 @@ Fail closed: if the gate, the policy service, or the approval service is unavail
 
 Test action guardrails like deterministic application code first, then test them adversarially. See [agent tool & trajectory evals](../02-offline-evals/04-agent-tool-and-trajectory-evals.md) for agent quality evaluation.
 
-| Test type | What to check | Ground truth |
+| Test type | What to check | Reference expectation |
 |---|---|---|
 | Unit tests on the gate | Verify that each `(role, tool)` pair returns the expected allow/deny and that invalid arguments fail | Policy table |
 | SQL guard corpus | Run a labeled set of safe and unsafe queries (DDL, DML, multi-statement, forbidden tables, dangerous functions, dialect quirks) | Expected verdict per query |

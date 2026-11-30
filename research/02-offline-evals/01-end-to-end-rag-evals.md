@@ -90,7 +90,7 @@ Start with the RAG triad because it requires no ground-truth labels. Add referen
 ### 3.1 Faithfulness / groundedness
 
 - **What it measures:** The fraction of claims in the answer that the retrieved context supports. This metric measures *support*, not factual truth.
-- **Inputs required:** `q`, `a`, `C`. No ground truth required.
+- **Inputs required:** `q`, `a`, `C`. No reference data required.
 - **How to compute it:**
     1. **Decompose claims:** Prompt an LLM to split `a` into atomic, self-contained statements. Resolve all pronouns (for example, turn "It was founded in 2010" into "Acme was founded in 2010").
     2. **Verify claims:** Check whether `C` entails each claim. Use an LLM judge or a specialized NLI model such as a cross-encoder or Vectara's HHEM.
@@ -151,7 +151,7 @@ RAGAS `MultiTurnSample` stores the full message list, including `ToolMessage` ou
 ### 3.2 Answer relevancy (response relevancy)
 
 - **What it measures:** How directly the answer addresses the question. It penalizes incomplete, evasive, or padded answers, but it does **not** measure factual correctness.
-- **Inputs required:** `q`, `a` (some RAGAS versions also use `C`). Requires an LLM to generate questions and an embedding model, but no ground truth.
+- **Inputs required:** `q`, `a` (some RAGAS versions also use `C`). Requires an LLM to generate questions and an embedding model, but no reference data.
 - **How to compute it (RAGAS reverse-question method):**
     1. Prompt an LLM to generate `N` questions that the answer `a` would directly answer (typically `N = 3`).
     2. Embed each generated question `g_i` and the original question `q`.
@@ -178,7 +178,7 @@ RAGAS `MultiTurnSample` stores the full message list, including `ToolMessage` ou
 ### 3.3 Answer correctness
 
 - **What it measures:** How closely the generated answer agrees with the reference answer. This metric directly measures whether the answer is factually right.
-- **Inputs required:** `q`, `a`, `a*`. **Requires ground truth.**
+- **Inputs required:** `q`, `a`, `a*`. **Requires reference data.**
 - **How to compute it (RAGAS method):** Combine **factual correctness** and **semantic similarity** using a weighted average:
     1. Decompose both `a` and `a*` into atomic claims.
     2. Classify each claim into one of three buckets:
@@ -229,7 +229,7 @@ print(answer_correctness(tp=1, fp=2, fn=1, sem_sim=0.88))  # 0.52
 ### 3.4 Answer semantic similarity
 
 - **What it measures:** Meaning-level similarity between `a` and `a*`.
-- **Inputs required:** `a`, `a*`. **Requires ground truth** plus an embedding model or cross-encoder.
+- **Inputs required:** `a`, `a*`. **Requires reference data** plus an embedding model or cross-encoder.
 - **How to compute it:**
 
     ```text
@@ -249,7 +249,7 @@ print(answer_correctness(tp=1, fp=2, fn=1, sem_sim=0.88))  # 0.52
 ### 3.5 Context precision
 
 - **What it measures:** Whether your retriever ranks *relevant* chunks *above* irrelevant chunks. It acts as a rank-aware signal-to-noise ratio for the context window.
-- **Inputs required:** `q`, ordered `C`, and either `a*` (**with reference**) or `a` (**without reference**, which RAGAS calls *context utilization*). Ground truth is optional.
+- **Inputs required:** `q`, ordered `C`, and either `a*` (**with reference**) or `a` (**without reference**, which RAGAS calls *context utilization*). Reference data is optional.
 - **How to compute it:**
     1. For each chunk at rank `k`, prompt an LLM judge to score relevance `v_k ∈ {0,1}`. Ask *"Was this chunk useful in arriving at the reference answer?"* (or *"...the given answer?"* without a reference).
     2. Compute rank-weighted average precision over the retrieved list:
@@ -291,7 +291,7 @@ assert round(context_precision([0, 0, 1, 1]), 2) == 0.42
 ### 3.6 Context relevance
 
 - **What it measures:** The fraction of retrieved content that is relevant to the question, ignoring chunk rank and reference answers.
-- **Inputs required:** `q`, `C`. No ground truth required.
+- **Inputs required:** `q`, `C`. No reference data required.
 - **How to compute it:** Prompt an LLM judge to score each chunk for relevance to `q` (binary or 0–3 scale), then average across chunks. DeepEval extracts individual statements from each chunk and computes `relevant statements / total statements`.
 
     ```text
@@ -308,7 +308,7 @@ assert round(context_precision([0, 0, 1, 1]), 2) == 0.42
 ### 3.7 Context recall
 
 - **What it measures:** Whether the retrieved context contains all the facts needed to produce the reference answer.
-- **Inputs required:** `q`, `C`, `a*`. **Requires ground truth** (a reference answer, not labeled chunk IDs).
+- **Inputs required:** `q`, `C`, `a*`. **Requires reference data** (a reference answer, not labeled chunk IDs).
 - **How to compute it:**
     1. Decompose `a*` into atomic claims.
     2. Judge whether `C` supports each reference claim:
@@ -332,7 +332,7 @@ assert round(context_precision([0, 0, 1, 1]), 2) == 0.42
 ### 3.8 Context entities recall
 
 - **What it measures:** The fraction of named entities (people, products, dates, IDs, amounts) in the reference answer that appear in the retrieved context.
-- **Inputs required:** `C`, `a*` (or `C*`). **Requires ground truth.**
+- **Inputs required:** `C`, `a*` (or `C*`). **Requires reference data.**
 - **How to compute it:**
 
     ```text
@@ -354,7 +354,7 @@ assert round(context_precision([0, 0, 1, 1]), 2) == 0.42
 ### 3.9 Noise sensitivity
 
 - **What it measures:** How often the generator produces **incorrect claims** because irrelevant or confusing chunks distracted it. **Lower is better.**
-- **Inputs required:** `q`, `C`, `a`, `a*`. **Requires ground truth.**
+- **Inputs required:** `q`, `C`, `a`, `a*`. **Requires reference data.**
 - **How to compute it:** Decompose `a` into claims. Check whether each claim agrees with `a*` and trace which retrieved chunks entailed it:
 
     ```text
@@ -373,7 +373,7 @@ assert round(context_precision([0, 0, 1, 1]), 2) == 0.42
 ### 3.10 Response completeness
 
 - **What it measures:** Whether the answer covers every required key point in the reference answer.
-- **Inputs required:** `q`, `a`, `a*` (or an explicit SME checklist of key facts). **Requires ground truth.**
+- **Inputs required:** `q`, `a`, `a*` (or an explicit SME checklist of key facts). **Requires reference data.**
 - **How to compute it:** Have SMEs list the must-have key points for each question. Prompt an LLM judge to check which key points appear in `a`:
 
     ```text
@@ -396,7 +396,7 @@ assert round(context_precision([0, 0, 1, 1]), 2) == 0.42
 - **Inputs required:** `q`, `a`, and a dataset label `answerable ∈ {yes, no}` per question. **Requires ground-truth labels.** Include 10–20% unanswerable questions covering missing corpus facts, external companies, future events, and RBAC-restricted documents.
 - **How to compute it:** Classify each response as *abstained* or *answered* using a regex or lightweight LLM classifier. Build a 2×2 confusion matrix:
 
-    | Ground truth \ System action | System answered | System abstained |
+    | Reference label \ System action | System answered | System abstained |
     |---|---|---|
     | **Answerable** | Answered (score correctness next) | **False abstention** (over-refusal) |
     | **Unanswerable** | **Hallucinated answer** (worst case) | Correct abstention |
@@ -438,7 +438,7 @@ def abstention_metrics(rows: list[dict]) -> dict:
 Always evaluate quality metrics alongside latency and cost budgets. A variant that adds 2 points of correctness by doubling p95 latency often degrades the user experience.
 
 - **What it measures:** Time-to-first-token (TTFT), end-to-end latency, input/output token counts, LLM/tool call counts, and dollar cost per request.
-- **Inputs required:** Execution traces from the evaluation run. No ground truth required.
+- **Inputs required:** Execution traces from the evaluation run. No reference data required.
 - **How to compute it:** Record per-request timings and token counts from your tracing layer (see [tracing and OpenTelemetry](../03-online-evals-and-observability/02-observability-and-tracing.md)). Report **p50, p95, and p99**, not just means. Sum `tokens × price_per_token` across models plus tool and infrastructure costs.
 - **Score range & interpretation:** Measured in seconds and dollars. Set explicit budgets per use case (for example, TTFT under 1–2 s and full answer p95 under 10 s for interactive chat).
 - **Pitfalls and gotchas:** Offline latency differs from production latency because of cold caches, rate limits, and concurrency. Use offline timings for relative comparisons between variants, and exclude LLM-judge costs from your application cost total.
@@ -461,7 +461,7 @@ Do not collapse all metrics into a single composite number too early. Build a sc
 
 ### 5.1 Recommended default scorecard
 
-| Metric | Type | Ground truth? | Starting gate (heuristic) | Why it belongs on the scorecard |
+| Metric | Type | Reference data? | Starting gate (heuristic) | Why it belongs on the scorecard |
 |---|---|---|---|---|
 | Answer correctness | Quality | Yes | No statistically significant drop vs baseline (paired test on the same items), plus an SME-set floor | Primary user outcome |
 | Faithfulness | Hallucination | No | ≥ 0.90 mean, and track % of answers < 0.7 | Primary hallucination safety signal |
@@ -589,7 +589,7 @@ flowchart TD
 
 ## Key takeaways
 
-- **Start with the RAG triad.** Measure context relevance, groundedness, and answer relevance without ground truth, then add reference-based **answer correctness** and **context recall**.
+- **Start with the RAG triad.** Measure context relevance, faithfulness (groundedness), and answer relevance without reference data, then add reference-based **answer correctness** and **context recall**.
 - **Remember that faithful does not mean correct.** Reference-free metrics only verify consistency with retrieved chunks, not factual truth.
 - **Invest in claim decomposition and verification.** Judge quality directly determines the reliability of faithfulness, correctness, context recall, and noise sensitivity.
 - **Include an unanswerable slice.** Measure both missed abstentions and false refusals on out-of-scope and RBAC-restricted queries.

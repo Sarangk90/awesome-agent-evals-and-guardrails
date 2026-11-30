@@ -153,7 +153,7 @@ Score each statement **0 = no**, **1 = partially**, or **2 = yes, consistently**
 |---|---|---|
 | D1 | We have a versioned golden dataset of ≥ 100 realistic examples | |
 | D2 | It is stratified by intent, user role, difficulty, and language, including unanswerable/out-of-scope and freshness cases | |
-| D3 | It includes component ground truth where relevant (relevant doc IDs, gold SQL, expected tool calls) | |
+| D3 | It includes component reference data where relevant (relevant doc IDs, gold SQL, expected tool calls) | |
 | D4 | SMEs reviewed or authored the reference answers | |
 | D5 | Production failures are added to it on a regular cadence, and stale examples are retired | |
 
