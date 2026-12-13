@@ -301,6 +301,7 @@ LLM classifiers only estimate risk probabilistically. **Authorization must be de
 | **Open Policy Agent (OPA)** | [openpolicyagent.org](https://www.openpolicyagent.org) | Apache-2.0 (CNCF) | General-purpose policy-as-code in **Rego** over arbitrary JSON inputs | Authorizing tool calls (`create_ticket` given user, queue, and args), enforcing SQL allow-lists and row limits, and auditing decisions |
 | **Cedar** | [cedarpolicy.com](https://cedarpolicy.com) | Apache-2.0 | Principal–action–resource policies with formal verification, also managed in **Amazon Verified Permissions** | Enforcing fine-grained RBAC and ABAC over documents and tools with formally analyzable policies |
 | **OpenFGA** | [openfga.dev](https://openfga.dev) | Apache-2.0 (CNCF) | Zanzibar-style **relationship-based** access control (ReBAC) | Filtering document permissions at retrieval time (such as checking whether a user can view a parent folder) at scale |
+| **Cerbos PDP** | [cerbos.dev](https://www.cerbos.dev) | Apache-2.0 | RBAC and ABAC policies in **YAML** with CEL conditions, evaluated by a stateless decision point | Authorizing tool calls and document access by the end user's roles and attributes, with an audit log of each decision |
 
 Follow these proven authorization patterns:
 
