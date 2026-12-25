@@ -570,6 +570,7 @@ See [Dataset strategy](../01-datasets/01-dataset-strategy.md) and [Synthetic dat
 - Zhang et al., 2024, [LongCite: Enabling LLMs to Generate Fine-grained Citations in Long-context QA](https://arxiv.org/abs/2409.02897)
 - Tang et al., 2024, [L-CiteEval: Do Long-Context Models Truly Leverage Context for Responding?](https://arxiv.org/abs/2410.02115)
 - [Pydantic](https://docs.pydantic.dev/) · [jsonschema (Python)](https://python-jsonschema.readthedocs.io/)
+- [NeoMundi document grounding example](https://github.com/neomundi-io/neomundi-use-cases/tree/main/evidence/cohere-document-grounding) · Compare checks on fixed policy replies. Inspect the published false alert and the replies that cite the right passage but give the wrong amount.
 - **In this repo:**
     - [LLM-as-a-judge](./07-llm-as-a-judge.md)
     - [Output guardrails](../04-guardrails/04-output-guardrails.md)
